@@ -7,16 +7,38 @@ import AppIntents
 // The intent stores a pending command and opens the app; RadarCommand.flush() hands it to the web view,
 // retrying until the page has loaded (cold launch). The JS side decides on/off from the radar's current state.
 
+// One shared web view / Capacitor bridge for the whole process. The Shortcuts action runs while the app has no window
+// (iOS launches it in the background), so the bridge is created on demand and the scene adopts it if you open the app later.
+enum RadarHost {
+    static var vc: CAPBridgeViewController?
+    @discardableResult static func ensure() -> CAPBridgeViewController {
+        if let v = vc { return v }
+        let v = MainViewController()
+        vc = v
+        _ = v.view   // loads the web view and starts the page, no window needed
+        return v
+    }
+}
+
 enum RadarCommand {
     static let key = "rw_pending_radar"
     static let notification = Notification.Name("rw.radarCommand")
 
     static func send(_ cmd: String) {
         UserDefaults.standard.set(cmd, forKey: key)
-        NotificationCenter.default.post(name: notification, object: nil)
+        RadarHost.ensure()
+        flush()
+    }
+
+    /// Listens for commands posted by the Live Activity OK button (a different target, so it can only post a notification).
+    static func observe() {
+        NotificationCenter.default.addObserver(forName: notification, object: nil, queue: .main) { _ in
+            RadarHost.ensure(); flush()
+        }
     }
 
     private static var webView: WKWebView? {
+        if let wv = RadarHost.vc?.bridge?.webView { return wv }
         for scene in UIApplication.shared.connectedScenes {
             guard let ws = scene as? UIWindowScene else { continue }
             for w in ws.windows {
@@ -62,7 +84,7 @@ enum RadarAction: String, AppEnum {
 struct ToggleRadarIntent: AppIntent {
     static var title: LocalizedStringResource = "Toggle Radar"
     static var description = IntentDescription("Turns the Road Watch radar on or off, based on its current state.")
-    static var openAppWhenRun: Bool = true
+    static var openAppWhenRun: Bool = false   // runs in the background: the radar flips without the app coming up
 
     @Parameter(title: "Action", default: .toggle)
     var action: RadarAction

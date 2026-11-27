@@ -8,21 +8,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
 
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = CAPBridgeViewController()
+        window?.rootViewController = RadarHost.ensure()   // reuses the bridge a background Shortcut may have started already
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
-    private var radarObserver: NSObjectProtocol?
-
     func sceneDidBecomeActive(_ scene: UIScene) {
         RadarCommand.flush()
-        if radarObserver == nil {
-            radarObserver = NotificationCenter.default.addObserver(forName: RadarCommand.notification, object: nil, queue: .main) { _ in
-                RadarCommand.flush()
-            }
-        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
