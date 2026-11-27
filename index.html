@@ -113,7 +113,8 @@
     <span><i style="background:var(--base)"></i>Military base</span>
     <span><i style="background:var(--closure)"></i>Road closure</span>
     <span><i style="background:var(--crash)"></i>Crash</span>
-    <span><i style="background:var(--cop)"></i>Police / courthouse zone</span>
+    <span><i style="background:var(--cop)"></i>Police zone</span>
+    <span><i style="background:#d4a373"></i>Courthouse zone</span>
     <span><i style="background:var(--spot)"></i>Likely cop spot</span>
   </div>
   <button id="recenter" aria-label="Recenter on me" hidden>&#9737;</button>
@@ -132,7 +133,7 @@
     <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
     <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
     <label class="row">Police station zones (0.5 mi) <input type="checkbox" data-k="police"></label>
-    <label class="row">Courthouse zones (0.5 mi) <input type="checkbox" data-k="courthouse"></label>
+    <label class="row">Courthouse zones (1.5 mi) <input type="checkbox" data-k="courthouse"></label>
     <h3>Driving</h3>
     <label class="row">Only turn on when driving (auto-detect) <input type="checkbox" data-k="autoDrive"></label>
     <h3>Look</h3>
@@ -164,8 +165,8 @@ const CFG = {
   cameraTiers: [800, 400, 150],   // meters: heads-up, warning, critical
   coneDeg: 45,                    // camera must be within this angle of your heading
   militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
-  zoneM: 1.5 * 1609.34,           // default zone outline (police and courthouse overridden below)
-  zoneMByKind: { police: 0.5 * 1609.34, courthouse: 0.5 * 1609.34 },   // per-type override: police stations and courthouses get a half-mile outline
+  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around courthouses (police overridden below)
+  zoneMByKind: { police: 0.5 * 1609.34 },   // per-type override: police stations get a half-mile outline
   fetchRadiusKm: 20,
   refetchKm: 8,
   nativeApiBase: '',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
@@ -183,7 +184,7 @@ const CFG = {
   driveKeepMs: 2.5,               // anything above this (~5 mph) keeps the drive "alive" through traffic/lights
   driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
 };
-const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', courthouse: '#4f8cff', hotspot: '#ff2fb3' };
+const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', courthouse: '#d4a373', hotspot: '#ff2fb3' };
 const ZONES = new Set(['police', 'courthouse']);
 const zoneR = kind => CFG.zoneMByKind[kind] ?? CFG.zoneM;   // radius in meters for a zone type   // get a 1.5 mile outline and an enter-the-area alert
 const MIL_TYPES = new Set(['base','airfield','naval_base','barracks','training_area','danger_area','range','office']);
@@ -304,8 +305,7 @@ function drawHotspots() {
 }
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
-  let c = store.get('rw_hotspots', null);
-  if (c && c.v !== 2) c = null;   // old cache from the first (400-spot) bot
+  const c = store.get('rw_hotspots', null);
   if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
@@ -316,7 +316,7 @@ async function loadHotspots() {
     // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
     const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
     spotsChanged = !c || c.sig !== sig;
-    store.set('rw_hotspots', { v: 2, at: Date.now(), items: hotspots, sig, changed: spotsChanged });
+    store.set('rw_hotspots', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
