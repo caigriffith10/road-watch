@@ -156,6 +156,7 @@
     <button id="testSnd" style="width:100%;margin-top:8px">Test sound</button>
     <h3>Testing</h3>
     <label class="row">Sim mode (tap map to drive) <input type="checkbox" id="simChk"></label>
+    <p style="color:var(--muted);font-size:12px;margin:14px 0 0">Map data &copy; <a href="https://www.openstreetmap.org/copyright" style="color:inherit">OpenStreetMap contributors</a> · Leaflet</p>
     <button id="closeSet" style="width:100%;margin-top:16px">Done</button>
   </div>
 </div>
@@ -271,10 +272,8 @@ let hotspots = [];          // {id, kind:'hotspot', lat, lon, name, why}  from t
 let driving = false, fastCount = 0, lastMoveAt = 0;
 
 // ---------- Map ----------
-const map = L.map('map', { zoomControl: false }).setView([32.6, -83.6], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
+const map = L.map('map', { zoomControl: false, attributionControl: false }).setView([32.6, -83.6], 12);   // credit lives in Settings
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
 const layer = L.layerGroup().addTo(map);
 const incLayer = L.layerGroup().addTo(map);
 const spotLayer = L.layerGroup().addTo(map);
@@ -320,20 +319,31 @@ function drawHotspots() {
       .bindTooltip(h.name + (h.why ? ' - ' + h.why : '')).addTo(spotLayer);
   }
 }
+// Static data files (places/schools/hotspots). The iPhone app bundles a copy at build time that goes stale, so native fetches the
+// deployed site's current file first and only falls back to the bundled one. Keeps phone and PC drawing the same map.
+async function fetchData(name) {
+  if (NATIVE) {
+    try {
+      const r = await fetch(CFG.nativeApiBase + '/' + name + '?t=' + Date.now(), { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+      if (r.ok) return r;
+    } catch {}
+  }
+  return fetch(name, { cache: 'no-cache' });
+}
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
-  const c = store.get('rw_hotspots5', null);
+  const c = store.get('rw_hotspots6', null);
   if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
-    const res = await fetch(CFG.hotspotsUrl, { cache: 'no-cache' });
+    const res = await fetchData(CFG.hotspotsUrl);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     hotspots = (json.items || []).filter(h => (h.score ?? 99) >= CFG.hotspotMinScore).map(h => ({ id: 'h' + h.id, kind: 'hotspot', lat: h.lat, lon: h.lon, name: h.name || 'Likely cop spot', why: h.why || '' }));
     // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
     const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
     spotsChanged = !c || c.sig !== sig;
-    store.set('rw_hotspots5', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
+    store.set('rw_hotspots6', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
@@ -341,7 +351,8 @@ async function loadHotspots() {
 // ---------- OSM data via Overpass ----------
 async function overpassQuery(q, ms) {
   let lastErr = null;
-  for (const url of [CFG.overpass, ...CFG.overpassMirrors]) {
+  // Our own proxy first (server-side mirrors + caching); the public servers directly as a fallback.
+  for (const url of [(NATIVE ? CFG.nativeApiBase : '') + '/api/overpass', CFG.overpass, ...CFG.overpassMirrors]) {
     try {
       const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(ms) });
@@ -360,7 +371,7 @@ const insidePlaces = (lat, lon) => placesBox && lat > placesBox[0] && lat < plac
 const needFetch = (lat, lon) => !insidePlaces(lat, lon) && (!lastFetch || dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000);
 async function loadPlaces() {
   try {
-    const res = await fetch('places.json', { cache: 'no-cache' });
+    const res = await fetchData('places.json');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const j = await res.json();
     if (!(j.features || []).length) return;
@@ -374,6 +385,7 @@ async function loadPlaces() {
 // Runs from the first position fix, so it also happens while the phone is locked and the radar is idle.
 function maybeBackgroundOsmCheck(lat, lon) {
   const last = store.get('rw_osm_checked', 0);
+  if (insidePlaces(lat, lon)) return;   // the baked places.json (rebuilt weekly by the bot) already covers here: no live OSM call needed
   if (Date.now() - last > CFG.osmCheckDays * 864e5 && !fetching) fetchArea(lat, lon);
 }
 let schoolFeats = [], schoolFetchedAt = 0, schoolFetching = false;
@@ -386,7 +398,7 @@ async function fetchSchools(bb) {
     const json = await overpassQuery(q, 60000);
     schoolFeats = parseOverpass(json.elements.map(e => e.center ? Object.assign({}, e, { geometry: [{ lat: e.center.lat, lon: e.center.lon }] }) : e));
     features = mergeSchools(features);
-    store.set('rw_cache', { v: 3, lastFetch, features });
+    store.set('rw_cache', { v: 4, lastFetch, features });
     drawFeatures(); setStatus(summary());
   } catch (e) { schoolFetchedAt = 0; }   // try again on the next refresh
   finally { schoolFetching = false; }
@@ -413,13 +425,13 @@ async function fetchArea(lat, lon) {
     const inBox = f => Math.abs(f.lat - lat) < dLat && Math.abs(f.lon - lon) < dLon;
     features = mergeSchools(features.filter(f => f.kind !== 'school' && !f.school && !inBox(f)).concat(live));   // schools arrive separately so a slow query can't block these
     lastFetch = { lat, lon };
-    store.set('rw_cache', { v: 3, lastFetch, features });
+    store.set('rw_cache', { v: 4, lastFetch, features });
     store.set('rw_osm_checked', Date.now());
     drawFeatures(); drawHotspots();
     setStatus(summary());
     ensureSchools();
   } catch (err) {
-    setStatus('OSM load failed (' + err.message + '), using ' + (features.length ? 'cached data' : 'nothing'));
+    setStatus(features.length ? 'Using saved map data (live refresh unavailable)' : 'OSM load failed (' + err.message + ')');
   } finally { fetching = false; }
 }
 const ZONE_TAGS = { police: 'police', courthouse: 'courthouse' };
@@ -538,17 +550,24 @@ function mergeSchools(base) {
 let schoolsFileLoaded = false;
 async function loadSchools() {
   try {
-    const c = store.get('rw_schools2', null);
+    const c = store.get('rw_schools3', null);
     let items = c && Date.now() - c.at < 864e5 ? c.items : null;
     if (!items) {
-      const res = await fetch('schools.json', { cache: 'no-cache' });
+      const res = await fetchData('schools.json');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       items = (await res.json()).items || [];
-      store.set('rw_schools2', { at: Date.now(), items });
+      store.set('rw_schools3', { at: Date.now(), items });
     }
     if (items.length) {
       schoolFeats = [];
-      for (const it of items) {
+      // Unnamed "School" rows sit on top of the named school and drew a second, offset circle: keep one per spot.
+      const generic = n => !n || /^(elem )?school$/i.test(n.trim());
+      const kept = [];
+      for (const it of items.slice().sort((a, b) => generic(a.name) - generic(b.name))) {
+        const d = kept.map(k => dist(k.lat, k.lon, it.lat, it.lon));
+        if (!kept.some((k, i) => d[i] < (generic(it.name) ? 250 : 40) || (k.name === it.name && d[i] < 400))) kept.push(it);
+      }
+      for (const it of kept) {
         const sc = { id: 'k' + it.id, kind: 'school', lat: it.lat, lon: it.lon, name: it.name || 'School', road: it.road || '', unverified: !!it.unverified };
         schoolFeats.push(sc);
         if (!it.nocam) schoolFeats.push(makeSchoolCam(sc, it.cam ? { lat: it.cam[0], lon: it.cam[1], road: it.road || '' } : null));
@@ -745,14 +764,45 @@ async function ensureNotifPermission() {
     else if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
   } catch {}
 }
-function notify(title, body, quiet) {
+// Closer = more insistent: a tier 2 warning repeats once, a tier 3 "NOW" repeats three more times a few seconds apart,
+// each with sound, so a locked phone can't be missed. OK on the card (or leaving the spot) ends it: pending repeats are cancelled.
+let pendingNotes = [], lastAlertId = null;
+// OK from anywhere (card, notification button, Live Activity button): stop noise + repeats and never re-fire that spot until you drive clear.
+function dismissAllAlerts(id) {
+  alertsEl.querySelectorAll('.card').forEach(c => dismissCard(c, c.dataset.id));
+  dismissCard(null, id || lastAlertId);
+}
+if (LN) {
+  LN.registerActionTypes({ types: [{ id: 'RW_ALERT', actions: [{ id: 'ok', title: 'OK' }] }] }).catch(() => {});
+  LN.addListener('localNotificationActionPerformed', e => {
+    if (e.actionId === 'ok') dismissAllAlerts(e.notification && e.notification.extra && e.notification.extra.id);
+  });
+}
+function cancelPendingNotes() {
+  if (LN && pendingNotes.length) LN.cancel({ notifications: pendingNotes.map(id => ({ id })) }).catch(() => {});
+  pendingNotes = [];
+}
+function notify(title, body, quiet, tier, id) {
   if (!settings.notif) return;
-  if (LN) LN.schedule({ notifications: [{ id: noteId++ % 2147483000, title, body, sound: settings.sound && !quiet ? 'default' : undefined }] }).catch(() => {});
+  const urgent = (tier || 0) >= 2;
+  const head = tier >= 3 ? '🚨 ' + title.toUpperCase() + ' 🚨' : urgent ? '⚠️ ' + title : title;
+  if (LN) {
+    const repeats = tier >= 3 ? 3 : tier === 2 ? 1 : 0;
+    const sound = settings.sound && !quiet ? 'default' : undefined;
+    const extra = { id: id || '' }, actionTypeId = 'RW_ALERT';   // actionTypeId adds the OK button on the banner / lock screen
+    const notes = [{ id: noteId++ % 2147483000, title: head, body, sound, actionTypeId, extra }];
+    for (let i = 1; i <= repeats; i++) {
+      const id = noteId++ % 2147483000; pendingNotes.push(id);
+      notes.push({ id, title: head, body: body + ' (' + (i + 1) + ')', sound, actionTypeId, extra, schedule: { at: new Date(Date.now() + i * 4000), allowWhileIdle: true } });
+    }
+    LN.schedule({ notifications: notes }).catch(() => {});
+  }
   else if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, silent: !settings.sound || !!quiet }); } catch {} }
 }
 let sirenNode = null;
 const alertsEl = document.getElementById('alerts');
 function stopNoise() {
+  cancelPendingNotes();
   try { sirenNode && sirenNode.stop(); } catch {} sirenNode = null;
   try { speechSynthesis.cancel(); } catch {}
 }
@@ -778,7 +828,9 @@ function alertUser(tier, label, kind, id, d) {
   const title = kind === 'military' ? 'TAKE DOWN RADAR' : ZONES.has(kind) ? 'Entering ' + KINDS[kind] : tier === 3 ? KINDS[kind] + ' NOW' : KINDS[kind] + ' ahead';
   if (settings.text) showCard(title, label, kind, tier, id);
   const quiet = !!settings.silent[kind];
-  notify(title, label, quiet);
+  cancelPendingNotes();
+  lastAlertId = id;
+  notify(title, label, quiet, tier, id);
   if (!quiet) laPush(laStateNow({ title: label.split(' · ')[0], detail: label.split(' · ').slice(1).join(' · '), tier, kind }), { alert: true, alertTitle: title, alertBody: label });
   if (quiet) return;   // silent mode: visual only
   playSound(settings.sounds[kind], tier);
@@ -930,11 +982,18 @@ function setRadar(on) {
   if (on) { startRadar(); laStart(); setStatus(summary()); } else { laEnd(); stopRadar(); setStatus('Radar off'); document.getElementById('threat').textContent = 'Radar off'; }
 }
 radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
+// Called by the native "Toggle Radar" Shortcuts action (ios/App/App/RadarIntents.swift). cmd: 'toggle' | 'on' | 'off'.
+window.rwRadarCommand = cmd => {
+  if (cmd === 'dismiss') { dismissAllAlerts(); return true; }
+  const now = radarBtn.classList.contains('on');
+  setRadar(cmd === 'on' ? true : cmd === 'off' ? false : !now);
+  return true;   // tells native the page was ready and the command ran
+};
 
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
 {
   const cache = store.get('rw_cache', null);
-  if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital' && !(f.kind === 'police' && /probation|parole|records|animal|crime stoppers|evidence/i.test(f.name))); schoolFeats = features.filter(f => f.kind === 'school' || f.school); lastFetch = cache.v === 3 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
+  if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital' && !(f.kind === 'police' && /probation|parole|records|animal|crime stoppers|evidence/i.test(f.name))); schoolFeats = features.filter(f => f.kind === 'school' || f.school); lastFetch = cache.v === 4 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadPlaces();

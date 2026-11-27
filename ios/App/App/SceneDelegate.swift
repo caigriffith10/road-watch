@@ -14,6 +14,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    private var radarObserver: NSObjectProtocol?
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        RadarCommand.flush()
+        if radarObserver == nil {
+            radarObserver = NotificationCenter.default.addObserver(forName: RadarCommand.notification, object: nil, queue: .main) { _ in
+                RadarCommand.flush()
+            }
+        }
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

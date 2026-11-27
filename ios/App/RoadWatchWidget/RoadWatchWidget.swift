@@ -23,6 +23,16 @@ private func tint(_ kind: String, _ tier: Int) -> Color {
     }
 }
 
+// OK button (iOS 17+): dismisses the current alert from the Lock Screen / Dynamic Island.
+private struct OKButton: View {
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            Button(intent: DismissAlertIntent()) { Text("OK").font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 6) }
+                .buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
+        }
+    }
+}
+
 private func symbol(_ kind: String) -> String {
     switch kind {
     case "camera": return "camera.fill"
@@ -53,6 +63,7 @@ struct RoadWatchLiveActivity: Widget {
                     }
                 }
                 Spacer()
+                if context.state.tier > 0 { OKButton() }
                 VStack(spacing: 0) {
                     Text("\(context.state.speedMph)").font(.title.bold().monospacedDigit()).foregroundColor(.white)
                     Text("MPH").font(.caption2).foregroundColor(.white.opacity(0.6))
@@ -75,8 +86,12 @@ struct RoadWatchLiveActivity: Widget {
                     Text(context.state.title).font(.headline).lineLimit(1)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
-                    if !context.state.detail.isEmpty {
-                        Text(context.state.detail).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
+                    HStack {
+                        if !context.state.detail.isEmpty {
+                            Text(context.state.detail).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
+                        }
+                        Spacer()
+                        if context.state.tier > 0 { OKButton() }
                     }
                 }
             } compactLeading: {

@@ -13,7 +13,7 @@ end
 
 app_group = project.main_group['App'] or abort('App group not found')
 refs = {}
-%w[RoadWatchAttributes.swift LiveActivityPlugin.swift MainViewController.swift].each do |f|
+%w[RoadWatchAttributes.swift LiveActivityPlugin.swift MainViewController.swift RadarIntents.swift DismissAlertIntent.swift].each do |f|
   refs[f] = app_group.new_file(f)
 end
 app.add_file_references(refs.values)
@@ -22,7 +22,7 @@ ext = project.new_target(:app_extension, 'RoadWatchWidget', :ios, '16.2')
 group = project.main_group.new_group('RoadWatchWidget', 'RoadWatchWidget')
 widget_src = group.new_file('RoadWatchWidget.swift')
 group.new_file('Info.plist')
-ext.add_file_references([widget_src, refs['RoadWatchAttributes.swift']])   # attributes are shared with the app
+ext.add_file_references([widget_src, refs['RoadWatchAttributes.swift'], refs['DismissAlertIntent.swift']])   # attributes are shared with the app
 
 app_settings = app.build_configurations.first.build_settings
 ext.build_configurations.each do |c|
