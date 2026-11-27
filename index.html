@@ -179,6 +179,7 @@ const CFG = {
   driveHoldMs: 60e3,              // stay in fast-GPS mode this long after last fast movement
   incidentAlert: [1200, 400],     // meters: heads-up, warning
   overpass: 'https://overpass-api.de/api/interpreter',
+  overpassMirrors: ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],   // tried when the main server is overloaded
   hotspotsUrl: 'hotspots.json',   // written weekly by .github/workflows/hotspots.yml (see scripts/find-hotspots.js)
   hotspotTiers: [600, 250],       // meters: heads-up, warning
   driveStartMs: 9,                // ~20 mph: sustained speed above this means "in a car"
@@ -339,10 +340,16 @@ async function fetchArea(lat, lon) {
     relation["military"](${bb});
   );out geom;`;
   try {
-    const res = await fetch(CFG.overpass, { method: 'POST', body: 'data=' + encodeURIComponent(q),
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-    if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
-    const json = await res.json();
+    let json = null, lastErr = null;
+    for (const url of [CFG.overpass, ...CFG.overpassMirrors]) {
+      try {
+        const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+        if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+        json = await res.json(); break;
+      } catch (e) { lastErr = e; }
+    }
+    if (!json) throw lastErr;
     features = parseOverpass(json.elements);
     lastFetch = { lat, lon };
     store.set('rw_cache', { v: 2, lastFetch, features });
@@ -658,6 +665,7 @@ function goToMe(lat, lon) {
   userLL = [lat, lon];
   me.setLatLng(userLL); if (!map.hasLayer(me)) me.addTo(map);
   if (follow) map.setView(userLL, Math.max(map.getZoom(), 15), { animate: true });
+  if (!lastFetch || dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000) fetchArea(lat, lon);   // markers load around you even before the radar is on
 }
 function setFollow(v) {
   follow = v; recenterBtn.hidden = v;
@@ -783,7 +791,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
 {
   const cache = store.get('rw_cache', null);
-  if (cache && cache.v === 2) { features = cache.features; lastFetch = cache.lastFetch; drawFeatures(); }   // older caches lack fire/hospital/courthouse
+  if (cache) { features = cache.features; lastFetch = cache.v === 2 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; they just lack fire/hospital/courthouse, so a refresh is forced
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadHotspots();
