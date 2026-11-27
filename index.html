@@ -305,7 +305,7 @@ function drawHotspots() {
 }
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
-  const c = store.get('rw_hotspots', null);
+  const c = store.get('rw_hotspots3', null);
   if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
@@ -316,7 +316,7 @@ async function loadHotspots() {
     // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
     const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
     spotsChanged = !c || c.sig !== sig;
-    store.set('rw_hotspots', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
+    store.set('rw_hotspots3', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
