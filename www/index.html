@@ -929,14 +929,10 @@ document.getElementById('testLA').onclick = async () => {
   if (!LA) { out.textContent = 'Live Activities only exist in the iPhone app, not in a browser.'; return; }
   try {
     const s = await LA.status();
-    let msg = 'Live Activities allowed in iOS Settings: ' + (s.enabled ? 'YES' : 'NO') + '
-Widget extension installed in this app: ' + (s.widget ? 'YES' : 'NO (Sideloadly removed it: untick "Remove app extensions" and reinstall)') + '
-Activities running now: ' + s.count;
+    let msg = 'Live Activities allowed in iOS Settings: ' + (s.enabled ? 'YES' : 'NO') + '\nWidget extension installed in this app: ' + (s.widget ? 'YES' : 'NO (Sideloadly removed it: untick "Remove app extensions" and reinstall)') + '\nActivities running now: ' + s.count;
     if (s.enabled && s.widget) {
-      try { await LA.start({ title: 'Test Live Activity', detail: 'If you see this on the lock screen, it works', tier: 0, kind: 'radar', speedMph: 0 }); laRunning = true; msg += '
-Started: look at the Dynamic Island / lock screen.'; }
-      catch (e) { msg += '
-Start failed: ' + (e.message || e); }
+      try { await LA.start({ title: 'Test Live Activity', detail: 'If you see this on the lock screen, it works', tier: 0, kind: 'radar', speedMph: 0 }); laRunning = true; msg += '\nStarted: look at the Dynamic Island / lock screen.'; }
+      catch (e) { msg += '\nStart failed: ' + (e.message || e); }
     }
     out.textContent = msg;
   } catch (e) { out.textContent = 'Could not check: ' + (e.message || e); }
