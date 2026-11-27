@@ -2234,6 +2234,92 @@
     -83.21536
    ],
    "road": "West Main Street"
+  },
+  {
+   "id": 218,
+   "name": "Westside High School",
+   "lat": 32.81596,
+   "lon": -83.74843,
+   "cam": [
+    32.81743,
+    -83.74547
+   ],
+   "road": "Heath Road",
+   "osm": "r10551541",
+   "conf": 6,
+   "tags": {
+    "phone": "+1-478-779-3800",
+    "website": "https://bibbcountysdwestside.ss19.sharpschool.com/",
+    "operator": "Bibb County School Board",
+    "wikidata": "Q7989693",
+    "wikipedia": "en:Westside High School (Macon, Georgia)",
+    "operator:type": "government"
+   },
+   "source": "nces+osm",
+   "pinned": true
+  },
+  {
+   "id": 219,
+   "name": "Skyview Elementary School",
+   "lat": 32.75087,
+   "lon": -83.75781,
+   "cam": [
+    32.75087,
+    -83.7581
+   ],
+   "road": "Skyhawk Circle",
+   "osm": "r12929861",
+   "conf": 4,
+   "tags": {
+    "phone": "+1 478-779-4000",
+    "website": "https://skyview.bcsdk12.net/",
+    "operator": "Bibb County School Board",
+    "operator:type": "government"
+   },
+   "source": "nces+osm",
+   "pinned": true
+  },
+  {
+   "id": 220,
+   "name": "Ballard Hudson Middle School",
+   "lat": 32.81856,
+   "lon": -83.65777,
+   "cam": [
+    32.81855,
+    -83.65944
+   ],
+   "road": "Lincoln Street",
+   "osm": "r15755169",
+   "conf": 1,
+   "tags": {},
+   "source": "nces+osm",
+   "pinned": true
+  },
+  {
+   "id": 221,
+   "name": "Thomson Middle School",
+   "lat": 32.63378,
+   "lon": -83.693689,
+   "cam": [
+    32.63434,
+    -83.69368
+   ],
+   "road": "Thomson Street",
+   "source": "nces-only",
+   "pinned": true
+  },
+  {
+   "id": 222,
+   "name": "Fort Valley Middle School",
+   "lat": 32.569152,
+   "lon": -83.914816,
+   "cam": [
+    32.56919,
+    -83.91587
+   ],
+   "road": "Peggy Dr",
+   "source": "nces-only",
+   "pinned": true
   }
  ]
 }

@@ -111,6 +111,8 @@ async function loadNces() {
     clean = merged;
     console.log('NCES reconcile:', nces.length, 'directory schools in region,', merged.filter(m => m.source === 'nces-only').length, 'added from directory,', merged.filter(m => m.source === 'osm-private').length, 'private kept');
   } else { clean = F.finalize(items); console.log('NCES directory unavailable; used fallback filter'); }
+  // Schools the directory/Nominatim pass keeps losing (e.g. Thomson Middle): scripts/schools-pinned.json is always merged back in.
+  for (const p of JSON.parse(fs.readFileSync(__dirname + '/schools-pinned.json', 'utf8'))) if (!clean.some(c => mDist(c.lat, c.lon, p.lat, p.lon) < 150)) clean.push({ id: clean.length + 1000, ...p });
   fs.writeFileSync('schools.json', JSON.stringify({ generated: new Date().toISOString(), source: 'OpenStreetMap via Nominatim + OSRM', items: clean }, null, 1));
   console.log('\nwrote', items.length, 'schools,', items.filter(i => !i.cam).length, 'without a road match');
 })().catch(e => { console.error(e); process.exit(1); });
