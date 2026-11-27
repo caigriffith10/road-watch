@@ -105,7 +105,10 @@
     <span><i style="background:var(--base)"></i>Military base</span>
     <span><i style="background:var(--closure)"></i>Road closure</span>
     <span><i style="background:var(--crash)"></i>Crash</span>
-    <span><i style="background:var(--cop)"></i>Police station</span>
+    <span><i style="background:var(--cop)"></i>Police zone</span>
+    <span><i style="background:#b91c1c"></i>Fire zone</span>
+    <span><i style="background:#14b8a6"></i>Hospital zone</span>
+    <span><i style="background:#d4a373"></i>Courthouse zone</span>
     <span><i style="background:var(--spot)"></i>Likely cop spot</span>
   </div>
   <button id="recenter" aria-label="Recenter on me" hidden>&#9737;</button>
@@ -123,6 +126,10 @@
     <label class="row">Likely cop spots (weekly bot) <input type="checkbox" data-k="hotspot"></label>
     <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
     <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
+    <label class="row">Police station zones (1.5 mi) <input type="checkbox" data-k="police"></label>
+    <label class="row">Fire station zones (1.5 mi) <input type="checkbox" data-k="fire"></label>
+    <label class="row">Hospital zones (1.5 mi) <input type="checkbox" data-k="hospital"></label>
+    <label class="row">Courthouse zones (1.5 mi) <input type="checkbox" data-k="courthouse"></label>
     <h3>Driving</h3>
     <label class="row">Only turn on when driving (auto-detect) <input type="checkbox" data-k="autoDrive"></label>
     <h3>Look</h3>
@@ -154,7 +161,7 @@ const CFG = {
   cameraTiers: [800, 400, 150],   // meters: heads-up, warning, critical
   coneDeg: 45,                    // camera must be within this angle of your heading
   militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
-  policeStation: 300,
+  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around police, fire, hospital and courthouse
   fetchRadiusKm: 20,
   refetchKm: 8,
   nativeApiBase: '',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
@@ -171,7 +178,8 @@ const CFG = {
   driveKeepMs: 2.5,               // anything above this (~5 mph) keeps the drive "alive" through traffic/lights
   driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
 };
-const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', hotspot: '#ff2fb3' };
+const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', fire: '#b91c1c', hospital: '#14b8a6', courthouse: '#d4a373', hotspot: '#ff2fb3' };
+const ZONES = new Set(['police', 'fire', 'hospital', 'courthouse']);   // get a 1.5 mile outline and an enter-the-area alert
 const MIL_TYPES = new Set(['base','airfield','naval_base','barracks','training_area','danger_area','range','office']);
 
 // ---------- Geo helpers ----------
@@ -219,11 +227,13 @@ const store = {
 };
 
 // ---------- User settings ----------
-const KINDS = { camera: 'Speed camera / trap', military: 'Military base', hotspot: 'Likely cop spot', crash: 'Crash', closure: 'Road closed' };
-const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down radar', hotspot: 'Cops often sit near here', crash: 'Crash ahead', closure: 'Road closed ahead' };
-const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime' };
+const KINDS = { camera: 'Speed camera / trap', military: 'Military base', hotspot: 'Likely cop spot', crash: 'Crash', closure: 'Road closed',
+  police: 'Police station zone', fire: 'Fire station zone', hospital: 'Hospital zone', courthouse: 'Courthouse zone' };
+const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down radar', hotspot: 'Cops often sit near here', crash: 'Crash ahead', closure: 'Road closed ahead',
+  police: 'Police station area', fire: 'Fire station area', hospital: 'Hospital area', courthouse: 'Courthouse area' };
+const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', fire: 'chime', hospital: 'chime', courthouse: 'chime' };
 const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
-const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, sound: true, voice: true, vibrate: true,
+const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, fire: true, hospital: true, courthouse: true, sound: true, voice: true, vibrate: true,
   live: true, text: true, notif: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
 const saved = store.get('rw_settings', {});
 const settings = Object.assign({}, DEFAULTS, saved);
@@ -241,6 +251,7 @@ let lastFetch = null, fetching = false, lastFetchTime = 0;
 let follow = true, sim = false, watchId = null, radarOn = false, gpsMode = null, gpsSwitching = false, lastEval = 0;
 const fired = new Map();    // feature id -> highest tier alerted
 const dismissed = new Set(); // feature ids whose alert the user dismissed: silent until you drive clear (2 km) and re-arm
+let spotsChanged = false;   // true when the latest weekly cop-spot list differs from the previous one
 let hotspots = [];          // {id, kind:'hotspot', lat, lon, name, why}  from the weekly bot
 let driving = false, fastCount = 0, lastMoveAt = 0;
 
@@ -258,11 +269,17 @@ const me = L.circleMarker([0, 0], { radius: 9, color: '#fff', weight: 3, fillCol
 map.on('dragstart', () => setFollow(false));   // like Google Maps: panning stops following, a button brings you back
 map.on('click', e => { if (sim) simMove(e.latlng.lat, e.latlng.lng); });
 
+const zoneCircles = new Map();   // feature id -> circle, restyled when you're inside
 function drawFeatures() {
-  layer.clearLayers();
+  layer.clearLayers(); zoneCircles.clear();
   for (const f of features) {
     if (f.kind === 'military') {
       L.polygon(f.rings, { color: COLORS.military, weight: 3, fillColor: COLORS.military, fillOpacity: .28 }).bindTooltip(f.name).addTo(layer);
+    } else if (ZONES.has(f.kind)) {
+      if (!settings[f.kind]) continue;
+      const color = COLORS[f.kind];
+      zoneCircles.set(f.id, L.circle([f.lat, f.lon], { radius: CFG.zoneM, color, weight: 2, dashArray: '6 6', fillColor: color, fillOpacity: .04 }).addTo(layer));
+      L.circleMarker([f.lat, f.lon], { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip(f.name).addTo(layer);
     } else {
       const color = COLORS[f.kind];
       L.circleMarker([f.lat, f.lon], { radius: f.kind === 'camera' ? 9 : 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
@@ -282,14 +299,17 @@ function drawHotspots() {
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
   const c = store.get('rw_hotspots', null);
-  if (c) { hotspots = c.items; drawHotspots(); }
+  if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
     const res = await fetch(CFG.hotspotsUrl, { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
     hotspots = (json.items || []).map(h => ({ id: 'h' + h.id, kind: 'hotspot', lat: h.lat, lon: h.lon, name: h.name || 'Likely cop spot', why: h.why || '' }));
-    store.set('rw_hotspots', { at: Date.now(), items: hotspots });
+    // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
+    const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
+    spotsChanged = !c || c.sig !== sig;
+    store.set('rw_hotspots', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
@@ -303,8 +323,8 @@ async function fetchArea(lat, lon) {
   const bb = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(n => n.toFixed(4)).join(',');
   const q = `[out:json][timeout:40];(
     node["highway"="speed_camera"](${bb});
-    node["amenity"="police"](${bb});
-    way["amenity"="police"](${bb});
+    node["amenity"~"^(police|fire_station|hospital|courthouse)$"](${bb});
+    way["amenity"~"^(police|fire_station|hospital|courthouse)$"](${bb});
     way["landuse"="military"](${bb});
     way["military"](${bb});
     relation["landuse"="military"](${bb});
@@ -317,13 +337,14 @@ async function fetchArea(lat, lon) {
     const json = await res.json();
     features = parseOverpass(json.elements);
     lastFetch = { lat, lon };
-    store.set('rw_cache', { lastFetch, features });
+    store.set('rw_cache', { v: 2, lastFetch, features });
     drawFeatures();
     setStatus(summary());
   } catch (err) {
     setStatus('OSM load failed (' + err.message + '), using ' + (features.length ? 'cached data' : 'nothing'));
   } finally { fetching = false; }
 }
+const ZONE_TAGS = { police: 'police', fire_station: 'fire', hospital: 'hospital', courthouse: 'courthouse' };
 function parseOverpass(els) {
   const out = [];
   for (const e of els) {
@@ -332,9 +353,10 @@ function parseOverpass(els) {
     if (e.type === 'node' && t.highway === 'speed_camera') {
       out.push({ id: 'n' + e.id, kind: 'camera', lat: e.lat, lon: e.lon,
         name: name || ('Speed camera' + (t.maxspeed ? ' · ' + t.maxspeed : '')) });
-    } else if (t.amenity === 'police') {
+    } else if (ZONE_TAGS[t.amenity]) {
       const c = e.type === 'node' ? [e.lat, e.lon] : centroid(e.geometry || []);
-      if (c) out.push({ id: e.type[0] + e.id, kind: 'police', lat: c[0], lon: c[1], name: name || 'Police station' });
+      const k = ZONE_TAGS[t.amenity];
+      if (c) out.push({ id: e.type[0] + e.id, kind: k, lat: c[0], lon: c[1], name: name || { police: 'Police station', fire: 'Fire station', hospital: 'Hospital', courthouse: 'Courthouse' }[k] });
     } else if (t.landuse === 'military' || MIL_TYPES.has(t.military)) {
       let rings = [];
       if (e.type === 'way' && e.geometry) rings = [e.geometry.map(g => [g.lat, g.lon])];
@@ -395,7 +417,7 @@ async function fetchIncidents(lat, lon) {
 }
 function summary() {
   const n = k => features.filter(f => f.kind === k).length;
-  return `${n('camera')} cameras · ${n('military')} military · ${n('police')} police · ${hotspots.length} cop spots · ${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
+  return `${n('camera')} cameras · ${n('military')} military · ${n('police')} police · ${spotsChanged ? hotspots.length + ' cop spots · ' : ''}${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
 }
 
 // ---------- Position handling ----------
@@ -452,7 +474,7 @@ function evaluate() {
     const prev = fired.get(f.id) || 0;
     if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d); }
     if (tier === 0 && prev && d > 2000) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
-    if (tier && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
+    if (tier && !ZONES.has(f.kind) && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
   };
   for (const f of features) {
     if (f.kind === 'military') {
@@ -466,14 +488,18 @@ function evaluate() {
       continue;
     }
     const d = dist(pos.lat, pos.lon, f.lat, f.lon);
-    if (d > 3000) { if (fired.has(f.id)) consider(f, 0, d); continue; }
+    if (d > (ZONES.has(f.kind) ? CFG.zoneM + 500 : 3000)) { if (fired.has(f.id)) consider(f, 0, d); const c = zoneCircles.get(f.id); if (c && c._in) { c._in = false; c.setStyle({ weight: 2, fillOpacity: .04, dashArray: '6 6' }); } continue; }
     if (f.kind === 'camera') {
       const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, f.lat, f.lon), heading) < CFG.coneDeg;
       const [a, b, c] = CFG.cameraTiers.map(x => x * distScale());
       const tier = !ahead ? 0 : d < c ? 3 : d < b ? 2 : d < a ? 1 : 0;
       consider(f, tier, d, `Speed camera ahead · ${fmt(d)}`);
-    } else if (f.kind === 'police') {
-      consider(f, d < CFG.policeStation ? 1 : 0, d, `${f.name} · ${fmt(d)}`);
+    } else if (ZONES.has(f.kind)) {
+      if (!settings[f.kind]) continue;
+      const inside = d < CFG.zoneM;
+      consider(f, inside ? 1 : 0, d, `${f.name} · ${fmt(d)} away`);
+      const c = zoneCircles.get(f.id);
+      if (c && c._in !== inside) { c._in = inside; c.setStyle({ weight: inside ? 4 : 2, fillOpacity: inside ? .16 : .04, dashArray: inside ? null : '6 6' }); }   // mark the zone you're in
     }
   }
   if (settings.hotspot) for (const h of hotspots) {
@@ -567,9 +593,9 @@ function showCard(title, body, kind, tier, id) {
   alertsEl.appendChild(c);
 }
 function alertUser(tier, label, kind, id, d) {
-  if (!KINDS[kind] || !settings[kind]) return;   // police stations: banner only
+  if (!KINDS[kind] || !settings[kind]) return;
   const phrase = (settings.phrases[kind] || '').replace('{dist}', fmt(d || 0));
-  const title = kind === 'military' ? 'TAKE DOWN RADAR' : tier === 3 ? KINDS[kind] + ' NOW' : KINDS[kind] + ' ahead';
+  const title = kind === 'military' ? 'TAKE DOWN RADAR' : ZONES.has(kind) ? 'Entering ' + KINDS[kind] : tier === 3 ? KINDS[kind] + ' NOW' : KINDS[kind] + ' ahead';
   if (settings.text) showCard(title, label, kind, tier, id);
   const quiet = !!settings.silent[kind];
   notify(title, label, quiet);
@@ -602,7 +628,7 @@ document.getElementById('closeSet').onclick = () => setEl.hidden = true;
 setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
 setEl.querySelectorAll('input[data-k]').forEach(i => {
   i.checked = settings[i.dataset.k];
-  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
+  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k)) drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
 });
 function applyTheme() {
   const t = settings.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : settings.theme;
@@ -709,7 +735,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
 {
   const cache = store.get('rw_cache', null);
-  if (cache) { features = cache.features; lastFetch = cache.lastFetch; drawFeatures(); }
+  if (cache && cache.v === 2) { features = cache.features; lastFetch = cache.lastFetch; drawFeatures(); }   // older caches lack fire/hospital/courthouse
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadHotspots();

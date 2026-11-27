@@ -42,3 +42,4 @@ military areas, police stations, and cops the user marked by hand.
 - Native notifications show in foreground via `presentationOptions` in capacitor.config.json; run `npm run sync` after edits.
 - Battery: GPS has idle mode (wakes after ~250 m movement) and drive mode (every ~25 m), switched by speed (`setGpsMode`, `CFG.gps*`).
   No map/DOM work while hidden, evaluate() max 1/s, screen wake lock + audio engine only while driving, traffic refresh every 5 min.
+- Zones: 1.5 mi dashed outlines around every police/fire/hospital/courthouse (`ZONES`, `CFG.zoneM`); outline thickens and one alert fires when you enter. Cache `rw_cache` is versioned (v2).
