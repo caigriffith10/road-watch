@@ -1,0 +1,10 @@
+{
+  "appId": "com.roadwatch.app",
+  "appName": "Road Watch",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

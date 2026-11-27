@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Road Watch</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  /* Layout: full-screen map, threat banner on top, big thumb buttons on bottom. */
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --fg: #e6edf3;
+    --muted: #8b949e;
+    --cam: #f0b429;      /* speed traps / cameras */
+    --cop: #4f8cff;      /* police stations */
+    --mil: #3fb950;      /* "all clear" green */
+    --base: #a855f7;     /* military bases */
+    --closure: #ff9500;  /* road closures */
+    --crash: #ff3b30;    /* crashes */
+    --spot: #ff2fb3;     /* likely cop spots (weekly bot) */
+    --danger: #ff3b30;
+    color-scheme: dark;
+  }
+  [data-theme=light] { --bg: #f6f8fa; --panel: #ffffff; --fg: #1f2328; --muted: #656d76; color-scheme: light; }
+  [data-theme=light] button { background: #eaeef2; border-color: #d0d7de; }
+  [data-theme=light] .row { border-color: #eaeef2; }
+  [data-theme=dark] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg);
+    font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { height: 100%; position: relative; }
+  #banner { position: absolute; z-index: 1000; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px);
+    padding: 8px 14px; background: var(--panel); border: 1px solid #30363d; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
+    display: flex; gap: 12px; align-items: center; }
+  #banner[hidden] { display: none; }
+  #banner .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--muted); flex: none; }
+  #banner .txt { min-width: 0; flex: 1; }
+  #threat { font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #status { color: var(--muted); font-size: 13px; }
+  #speed { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+  #speed small { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+  #map { position: absolute; inset: 0; }
+  #controls { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px;
+    padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px); pointer-events: none; }
+  #controls button { pointer-events: auto; box-shadow: 0 2px 10px rgba(0,0,0,.35); background: var(--panel); }
+  #recenter { position: absolute; z-index: 1000; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    width: 52px; height: 52px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; background: var(--panel);
+    box-shadow: 0 2px 10px rgba(0,0,0,.45); color: #1f6feb; }
+  #recenter[hidden] { display: none; }
+  #legend { position: absolute; z-index: 999; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); background: var(--panel);
+    border: 1px solid #30363d; border-radius: 10px; padding: 6px 9px; font-size: 11px; display: grid; gap: 3px; opacity: .92; pointer-events: none; }
+  #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .row input[type=text] { width: 55%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #30363d; background: var(--bg); color: var(--fg); }
+  .row select { font: inherit; }
+  #controls #radarBtn.on { background: var(--mil); border-color: var(--mil); color: #04260f; }
+  button { font: inherit; font-weight: 700; color: var(--fg); background: #21262d; border: 1px solid #30363d;
+    border-radius: 12px; padding: 14px 8px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--cop); outline-offset: 2px; }
+  button.on { background: #1f6feb; border-color: #1f6feb; }
+  #settings { position: fixed; inset: 0; z-index: 1800; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; }
+  #settings[hidden] { display: none; }
+  #sheet { width: 100%; max-height: 85%; overflow: auto; background: var(--panel); border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  #sheet h2 { margin: 0 0 8px; font-size: 20px; }
+  #sheet h3 { margin: 16px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #21262d; }
+  .row input[type=checkbox] { width: 24px; height: 24px; accent-color: #1f6feb; }
+  .row input[type=range] { width: 50%; }
+  #alerts { position: fixed; z-index: 1900; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 80px);
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .card { pointer-events: auto; background: var(--panel); border: 2px solid var(--cam); border-radius: 14px; padding: 12px 14px;
+    display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+  .card.t2, .card.t3, .card.military { border-color: var(--danger); }
+  .card.hotspot { border-color: var(--spot); }
+  .card .ct { font-size: 18px; font-weight: 800; }
+  .card.military .ct { color: var(--danger); font-size: 22px; }
+  .card .cb { grid-column: 1; color: var(--muted); font-size: 13px; }
+  .card .ok { grid-row: 1 / span 2; grid-column: 2; padding: 12px 22px; background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  #flash { position: fixed; inset: 0; pointer-events: none; z-index: 1500; background: var(--danger); opacity: 0; }
+  #flash.go { animation: flash .35s ease-in-out 6; }
+  @keyframes flash { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) { #flash.go { animation: none; opacity: .4; } }
+  .lvl0 .dot { background: var(--mil) !important; }
+  .lvl1 .dot { background: var(--cam) !important; }
+  .lvl2 .dot, .lvl3 .dot { background: var(--danger) !important; }
+  .lvl3 #threat { color: var(--danger); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="banner" class="lvl0">
+    <div class="dot"></div>
+    <div class="txt">
+      <div id="threat">Not started</div>
+      <div id="status">Waiting for GPS</div>
+    </div>
+    <div id="speed">0<small>MPH</small></div>
+  </div>
+  <div id="map"></div>
+  <div id="legend" aria-hidden="true">
+    <span><i style="background:var(--cam)"></i>Speed trap / camera</span>
+    <span><i style="background:var(--base)"></i>Military base</span>
+    <span><i style="background:var(--closure)"></i>Road closure</span>
+    <span><i style="background:var(--crash)"></i>Crash</span>
+    <span><i style="background:var(--cop)"></i>Police station</span>
+    <span><i style="background:var(--spot)"></i>Likely cop spot</span>
+  </div>
+  <button id="recenter" aria-label="Recenter on me" hidden>&#9737;</button>
+  <div id="controls">
+    <button id="radarBtn" role="switch" aria-checked="false">Radar OFF</button>
+    <button id="setBtn">Settings</button>
+  </div>
+</div>
+<div id="settings" hidden>
+  <div id="sheet" role="dialog" aria-label="Settings">
+    <h2>Settings</h2>
+    <h3>Alert me for</h3>
+    <label class="row">Speed cameras / traps <input type="checkbox" data-k="camera"></label>
+    <label class="row">Military bases <input type="checkbox" data-k="military"></label>
+    <label class="row">Likely cop spots (weekly bot) <input type="checkbox" data-k="hotspot"></label>
+    <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
+    <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
+    <h3>Driving</h3>
+    <label class="row">Only turn on when driving (auto-detect) <input type="checkbox" data-k="autoDrive"></label>
+    <h3>Look</h3>
+    <label class="row">Theme <select id="theme"><option value="auto">Auto</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+    <h3>How you get alerted</h3>
+    <label class="row">Popup text cards <input type="checkbox" data-k="text"></label>
+    <label class="row">Top banner &amp; screen flash <input type="checkbox" data-k="live"></label>
+    <label class="row">Phone notifications <input type="checkbox" data-k="notif"></label>
+    <label class="row">Sounds <input type="checkbox" data-k="sound"></label>
+    <label class="row">Spoken words <input type="checkbox" data-k="voice"></label>
+    <label class="row">Vibration <input type="checkbox" data-k="vibrate"></label>
+    <label class="row">Alert distance <span><b id="milesVal"></b> <input type="range" id="miles" min="0.25" max="3" step="0.25" style="width:120px"></span></label>
+    <h3>What it says &amp; plays (per alert)</h3>
+    <div id="custom"></div>
+    <p style="color:var(--muted);font-size:12px;margin:6px 0">Use {dist} in a phrase to include the distance. Leave a phrase empty to say nothing for that alert.</p>
+    <button id="testSnd" style="width:100%;margin-top:8px">Test sound</button>
+    <h3>Testing</h3>
+    <label class="row">Sim mode (tap map to drive) <input type="checkbox" id="simChk"></label>
+    <button id="closeSet" style="width:100%;margin-top:16px">Done</button>
+  </div>
+</div>
+<div id="alerts" aria-live="assertive"></div>
+<div id="flash"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ---------- Settings ----------
+const CFG = {
+  cameraTiers: [800, 400, 150],   // meters: heads-up, warning, critical
+  coneDeg: 45,                    // camera must be within this angle of your heading
+  militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
+  policeStation: 300,
+  fetchRadiusKm: 20,
+  refetchKm: 8,
+  nativeApiBase: '',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
+  incidentRefreshMs: 5 * 60e3,
+  gpsIdleFilterM: 250,            // battery: while not driving, GPS only wakes after you move this far
+  gpsDriveFilterM: 25,            // while driving
+  driveHoldMs: 60e3,              // stay in fast-GPS mode this long after last fast movement
+  incidentAlert: [1200, 400],     // meters: heads-up, warning
+  overpass: 'https://overpass-api.de/api/interpreter',
+  hotspotsUrl: 'hotspots.json',   // written weekly by .github/workflows/hotspots.yml (see scripts/find-hotspots.js)
+  hotspotTiers: [600, 250],       // meters: heads-up, warning
+  driveStartMs: 9,                // ~20 mph: sustained speed above this means "in a car"
+  driveFixes: 3,                  // consecutive GPS fixes above driveStartMs to switch on
+  driveKeepMs: 2.5,               // anything above this (~5 mph) keeps the drive "alive" through traffic/lights
+  driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
+};
+const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', hotspot: '#ff2fb3' };
+const MIL_TYPES = new Set(['base','airfield','naval_base','barracks','training_area','danger_area','range','office']);
+
+// ---------- Geo helpers ----------
+const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dist(a, b, c, d) {
+  const p = rad(c - a), q = rad(d - b);
+  const h = Math.sin(p/2)**2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(q/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function bearing(a, b, c, d) {
+  const y = Math.sin(rad(d - b)) * Math.cos(rad(c));
+  const x = Math.cos(rad(a)) * Math.sin(rad(c)) - Math.sin(rad(a)) * Math.cos(rad(c)) * Math.cos(rad(d - b));
+  return (deg(Math.atan2(y, x)) + 360) % 360;
+}
+const angDiff = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+// Distance from a point to a polygon's edges, plus whether the point is inside (local flat projection).
+function polyCheck(lat, lon, rings) {
+  const kx = Math.cos(rad(lat)) * 111320, ky = 110540;
+  let best = Infinity, inside = false;
+  for (const ring of rings) {
+    const pts = ring.map(([la, lo]) => [(lo - lon) * kx, (la - lat) * ky]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+      const dx = x2 - x1, dy = y2 - y1, L = dx*dx + dy*dy;
+      const t = L ? Math.max(0, Math.min(1, -(x1*dx + y1*dy) / L)) : 0;
+      best = Math.min(best, Math.hypot(x1 + t*dx, y1 + t*dy));
+    }
+    const closed = ring.length > 3 && ring[0][0] === ring.at(-1)[0] && ring[0][1] === ring.at(-1)[1];
+    if (closed) {
+      let c = false;
+      for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+        const [xi, yi] = pts[i], [xj, yj] = pts[j];
+        if ((yi > 0) !== (yj > 0) && 0 < (xj - xi) * (0 - yi) / (yj - yi) + xi) c = !c;
+      }
+      if (c) inside = !inside;
+    }
+  }
+  return { d: best, inside };
+}
+
+// ---------- Storage (safe) ----------
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+// ---------- User settings ----------
+const KINDS = { camera: 'Speed camera / trap', military: 'Military base', hotspot: 'Likely cop spot', crash: 'Crash', closure: 'Road closed' };
+const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down radar', hotspot: 'Cops often sit near here', crash: 'Crash ahead', closure: 'Road closed ahead' };
+const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime' };
+const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
+const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, sound: true, voice: true, vibrate: true,
+  live: true, text: true, notif: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
+const saved = store.get('rw_settings', {});
+const settings = Object.assign({}, DEFAULTS, saved);
+settings.phrases = Object.assign({}, DEFAULT_PHRASES, saved.phrases);
+settings.sounds = Object.assign({}, DEFAULT_SOUNDS, saved.sounds);
+settings.silent = Object.assign({}, saved.silent);   // kind -> true: no sound, voice, vibration or notification sound at all
+const saveSettings = () => store.set('rw_settings', settings);
+
+const distScale = () => settings.miles * 1609.34 / 800;   // CFG tiers are tuned for a 0.5 mi heads-up (800 m)
+
+// ---------- State ----------
+let features = [];          // {id, kind, lat, lon, name, rings?, box?}
+let pos = null, lastPos = null, heading = null;
+let lastFetch = null, fetching = false, lastFetchTime = 0;
+let follow = true, sim = false, watchId = null, radarOn = false, gpsMode = null, gpsSwitching = false, lastEval = 0;
+const fired = new Map();    // feature id -> highest tier alerted
+const dismissed = new Set(); // feature ids whose alert the user dismissed: silent until you drive clear (2 km) and re-arm
+let hotspots = [];          // {id, kind:'hotspot', lat, lon, name, why}  from the weekly bot
+let driving = false, fastCount = 0, lastMoveAt = 0;
+
+// ---------- Map ----------
+const map = L.map('map', { zoomControl: false }).setView([32.6, -83.6], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+const incLayer = L.layerGroup().addTo(map);
+const spotLayer = L.layerGroup().addTo(map);
+let incidents = [];         // {id, kind: 'crash'|'closure', lat, lon, name, line}
+let lastIncFetch = 0, incFetching = false;
+const me = L.circleMarker([0, 0], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6feb', fillOpacity: 1 });
+map.on('dragstart', () => setFollow(false));   // like Google Maps: panning stops following, a button brings you back
+map.on('click', e => { if (sim) simMove(e.latlng.lat, e.latlng.lng); });
+
+function drawFeatures() {
+  layer.clearLayers();
+  for (const f of features) {
+    if (f.kind === 'military') {
+      L.polygon(f.rings, { color: COLORS.military, weight: 3, fillColor: COLORS.military, fillOpacity: .28 }).bindTooltip(f.name).addTo(layer);
+    } else {
+      const color = COLORS[f.kind];
+      L.circleMarker([f.lat, f.lon], { radius: f.kind === 'camera' ? 9 : 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
+        .bindTooltip(f.name).addTo(layer);
+    }
+  }
+}
+function drawHotspots() {
+  spotLayer.clearLayers();
+  if (!settings.hotspot) return;
+  for (const h of hotspots) {
+    L.circle([h.lat, h.lon], { radius: 120, color: COLORS.hotspot, weight: 2, fillColor: COLORS.hotspot, fillOpacity: .2 }).addTo(spotLayer);
+    L.circleMarker([h.lat, h.lon], { radius: 7, color: '#fff', weight: 2, fillColor: COLORS.hotspot, fillOpacity: 1 })
+      .bindTooltip(h.name + (h.why ? ' - ' + h.why : '')).addTo(spotLayer);
+  }
+}
+// Weekly bot output. Cached so it works offline; refetched at most once a day.
+async function loadHotspots() {
+  const c = store.get('rw_hotspots', null);
+  if (c) { hotspots = c.items; drawHotspots(); }
+  if (c && Date.now() - c.at < 864e5) return;
+  try {
+    const res = await fetch(CFG.hotspotsUrl, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    hotspots = (json.items || []).map(h => ({ id: 'h' + h.id, kind: 'hotspot', lat: h.lat, lon: h.lon, name: h.name || 'Likely cop spot', why: h.why || '' }));
+    store.set('rw_hotspots', { at: Date.now(), items: hotspots });
+    drawHotspots(); setStatus(summary());
+  } catch {}
+}
+
+// ---------- OSM data via Overpass ----------
+async function fetchArea(lat, lon) {
+  if (fetching || Date.now() - lastFetchTime < 60000) return;
+  fetching = true; lastFetchTime = Date.now();
+  setStatus('Loading OSM data…');
+  const dLat = CFG.fetchRadiusKm / 111, dLon = dLat / Math.cos(rad(lat));
+  const bb = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(n => n.toFixed(4)).join(',');
+  const q = `[out:json][timeout:40];(
+    node["highway"="speed_camera"](${bb});
+    node["amenity"="police"](${bb});
+    way["amenity"="police"](${bb});
+    way["landuse"="military"](${bb});
+    way["military"](${bb});
+    relation["landuse"="military"](${bb});
+    relation["military"](${bb});
+  );out geom;`;
+  try {
+    const res = await fetch(CFG.overpass, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
+    const json = await res.json();
+    features = parseOverpass(json.elements);
+    lastFetch = { lat, lon };
+    store.set('rw_cache', { lastFetch, features });
+    drawFeatures();
+    setStatus(summary());
+  } catch (err) {
+    setStatus('OSM load failed (' + err.message + '), using ' + (features.length ? 'cached data' : 'nothing'));
+  } finally { fetching = false; }
+}
+function parseOverpass(els) {
+  const out = [];
+  for (const e of els) {
+    const t = e.tags || {};
+    const name = t.name || t.operator || '';
+    if (e.type === 'node' && t.highway === 'speed_camera') {
+      out.push({ id: 'n' + e.id, kind: 'camera', lat: e.lat, lon: e.lon,
+        name: name || ('Speed camera' + (t.maxspeed ? ' · ' + t.maxspeed : '')) });
+    } else if (t.amenity === 'police') {
+      const c = e.type === 'node' ? [e.lat, e.lon] : centroid(e.geometry || []);
+      if (c) out.push({ id: e.type[0] + e.id, kind: 'police', lat: c[0], lon: c[1], name: name || 'Police station' });
+    } else if (t.landuse === 'military' || MIL_TYPES.has(t.military)) {
+      let rings = [];
+      if (e.type === 'way' && e.geometry) rings = [e.geometry.map(g => [g.lat, g.lon])];
+      if (e.type === 'relation') rings = (e.members || []).filter(m => m.geometry && m.role !== 'inner')
+        .map(m => m.geometry.map(g => [g.lat, g.lon]));
+      if (!rings.length) continue;
+      const all = rings.flat();
+      const box = [Math.min(...all.map(p => p[0])), Math.min(...all.map(p => p[1])),
+                   Math.max(...all.map(p => p[0])), Math.max(...all.map(p => p[1]))];
+      out.push({ id: e.type[0] + e.id, kind: 'military', rings, box,
+        lat: (box[0] + box[2]) / 2, lon: (box[1] + box[3]) / 2, name: name || 'Military area' });
+    }
+  }
+  return out;
+}
+function centroid(g) {
+  if (!g.length) return null;
+  return [g.reduce((s, p) => s + p.lat, 0) / g.length, g.reduce((s, p) => s + p.lon, 0) / g.length];
+}
+// ---------- Live crashes & closures (TomTom Traffic Incidents) ----------
+const INC_KIND = { 1: 'crash', 8: 'closure' };   // TomTom iconCategory: 1 accident, 8 road closed
+function drawIncidents() {
+  incLayer.clearLayers();
+  for (const i of incidents) {
+    if (!settings[i.kind]) continue;
+    const color = COLORS[i.kind];
+    if (i.line.length > 1) L.polyline(i.line, { color, weight: 7, opacity: .9 }).addTo(incLayer);
+    L.circleMarker([i.lat, i.lon], { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 })
+      .bindTooltip(i.name).addTo(incLayer);
+  }
+}
+async function fetchIncidents(lat, lon) {
+  if (incFetching || Date.now() - lastIncFetch < CFG.incidentRefreshMs) return;
+  incFetching = true; lastIncFetch = Date.now();
+  const dLat = CFG.fetchRadiusKm / 111, dLon = dLat / Math.cos(rad(lat));
+  const bb = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map(n => n.toFixed(4)).join(',');
+  const url = `${NATIVE ? CFG.nativeApiBase : ''}/api/traffic?bbox=${bb}`;   // key stays server-side (api/traffic.js)
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('TomTom HTTP ' + res.status + (res.status === 403 ? ' (proxy key problem)' : ''));
+    const json = await res.json();
+    incidents = [];
+    for (const it of json.incidents || []) {
+      const p = it.properties || {}, kind = INC_KIND[p.iconCategory];
+      if (!kind) continue;
+      const g = it.geometry || {};
+      const pts = (g.type === 'Point' ? [g.coordinates] : g.coordinates || []).map(([lo, la]) => [la, lo]);
+      if (!pts.length) continue;
+      const desc = (p.events && p.events[0] && p.events[0].description) || (kind === 'crash' ? 'Crash' : 'Road closed');
+      const where = [p.roadNumbers && p.roadNumbers[0], p.from].filter(Boolean).join(' · ');
+      incidents.push({ id: 'i' + (p.id || pts[0].join()), kind, lat: pts[0][0], lon: pts[0][1],
+        name: desc + (where ? ' — ' + where : ''), line: pts });
+    }
+    drawIncidents();
+    setStatus(summary());
+  } catch (err) { setStatus('Traffic load failed: ' + err.message); }
+  finally { incFetching = false; }
+}
+function summary() {
+  const n = k => features.filter(f => f.kind === k).length;
+  return `${n('camera')} cameras · ${n('military')} military · ${n('police')} police · ${hotspots.length} cop spots · ${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
+}
+
+// ---------- Position handling ----------
+// "In a car" = sustained GPS speed, then it stands down after a few minutes of walking pace or stopped.
+function updateDriving(speed) {
+  const now = Date.now();
+  if (speed >= CFG.driveStartMs) {
+    lastMoveAt = now;
+    if (++fastCount >= CFG.driveFixes && !driving) { driving = true; setStatus('Driving detected, radar active'); if (!NATIVE) keepAwake(); }
+  } else {
+    fastCount = 0;
+    if (speed > CFG.driveKeepMs) lastMoveAt = now;
+    if (driving && now - lastMoveAt > CFG.driveStopSec * 1000) {
+      driving = false; fired.clear(); dismissed.clear(); setStatus('Stopped, radar standing by');
+      try { wake && wake.release(); wake = null; } catch {}   // battery: let the screen sleep and silence the audio engine when not driving
+      try { actx && actx.suspend(); } catch {}
+    }
+  }
+}
+const isActive = () => sim || !settings.autoDrive || driving;
+function onPosition(lat, lon, gpsHeading, speedMs) {
+  lastPos = pos;
+  const now = Date.now();
+  if (!(speedMs >= 0)) speedMs = lastPos ? dist(lastPos.lat, lastPos.lon, lat, lon) / Math.max(1, (now - lastPos.t) / 1000) : 0;   // some devices report -1/null
+  if (gpsHeading != null && !isNaN(gpsHeading) && gpsHeading >= 0 && speedMs > 2) heading = gpsHeading;
+  else if (lastPos && dist(lastPos.lat, lastPos.lon, lat, lon) > 8) heading = bearing(lastPos.lat, lastPos.lon, lat, lon);
+  pos = { lat, lon, speed: speedMs, t: now };
+  if (!sim) { updateDriving(speedMs); setGpsMode(wantMode()); }
+  if (document.visibilityState === 'visible') paintPosition();   // battery: no map/DOM work while the screen is off or the app is backgrounded
+  if (!lastFetch || (isActive() && dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000)) fetchArea(lat, lon);
+  if (!isActive()) {
+    document.getElementById('banner').className = 'lvl0'; document.getElementById('threat').textContent = 'Standing by';
+    setStatus('Turns on automatically when you start driving');
+    return;
+  }
+  if (now - lastEval < 1000) return;   // battery: at most one evaluation per second
+  lastEval = now;
+  fetchIncidents(lat, lon);
+  evaluate();
+}
+function paintPosition() {
+  if (!pos) return;
+  me.setLatLng([pos.lat, pos.lon]); if (!map.hasLayer(me)) me.addTo(map);
+  if (follow) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 15), { animate: false });
+  document.getElementById('speed').firstChild.nodeValue = Math.round(pos.speed * 2.23694);
+}
+
+// Decide the alert tier (0 none, 1 heads-up, 2 warning, 3 critical) for every feature.
+function evaluate() {
+  if (!pos) return;
+  const now = Date.now();
+  let top = null;
+  const consider = (f, tier, d, label) => {
+    const prev = fired.get(f.id) || 0;
+    if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d); }
+    if (tier === 0 && prev && d > 2000) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
+    if (tier && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
+  };
+  for (const f of features) {
+    if (f.kind === 'military') {
+      if (pos.lat < f.box[0] - .03 || pos.lat > f.box[2] + .03 || pos.lon < f.box[1] - .04 || pos.lon > f.box[3] + .04) {
+        if (fired.has(f.id)) consider(f, 0, 9999); continue;
+      }
+      const { d, inside } = polyCheck(pos.lat, pos.lon, f.rings);
+      const [t1, t2] = CFG.militaryTiers.map(x => x * distScale());
+      const tier = inside ? 3 : d < t2 ? 2 : d < t1 ? 1 : 0;
+      consider(f, tier, inside ? 0 : d, inside ? `TAKE DOWN RADAR · inside ${f.name}` : `TAKE DOWN RADAR · ${f.name} · ${fmt(d)}`);
+      continue;
+    }
+    const d = dist(pos.lat, pos.lon, f.lat, f.lon);
+    if (d > 3000) { if (fired.has(f.id)) consider(f, 0, d); continue; }
+    if (f.kind === 'camera') {
+      const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, f.lat, f.lon), heading) < CFG.coneDeg;
+      const [a, b, c] = CFG.cameraTiers.map(x => x * distScale());
+      const tier = !ahead ? 0 : d < c ? 3 : d < b ? 2 : d < a ? 1 : 0;
+      consider(f, tier, d, `Speed camera ahead · ${fmt(d)}`);
+    } else if (f.kind === 'police') {
+      consider(f, d < CFG.policeStation ? 1 : 0, d, `${f.name} · ${fmt(d)}`);
+    }
+  }
+  if (settings.hotspot) for (const h of hotspots) {
+    const d = dist(pos.lat, pos.lon, h.lat, h.lon);
+    if (d > 3000) { if (fired.has(h.id)) consider(h, 0, d); continue; }
+    const [a, b] = CFG.hotspotTiers.map(x => x * distScale());
+    const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, h.lat, h.lon), heading) < 70;
+    consider(h, !ahead ? 0 : d < b ? 2 : d < a ? 1 : 0, d, `${h.name} · ${fmt(d)}`);
+  }
+  for (const i of incidents) {
+    if (!settings[i.kind]) continue;
+    const d = dist(pos.lat, pos.lon, i.lat, i.lon);
+    if (d > 3000) { if (fired.has(i.id)) consider(i, 0, d); continue; }
+    const [a, b] = CFG.incidentAlert.map(x => x * distScale());
+    const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, i.lat, i.lon), heading) < 90;
+    consider(i, !ahead ? 0 : d < b ? 2 : d < a ? 1 : 0, d, `${i.name} · ${fmt(d)}`);
+  }
+  const banner = document.getElementById('banner');
+  banner.hidden = !settings.live;
+  banner.className = 'lvl' + (top ? top.tier : 0);
+  document.getElementById('threat').textContent = top ? top.label : 'All clear';
+}
+const fmt = m => m < 1609 * 0.25 ? Math.round(m * 3.281 / 50) * 50 + ' ft' : (m / 1609.34).toFixed(1) + ' mi';
+
+// ---------- Alerts ----------
+let actx = null;
+function ensureAudio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } try { actx && actx.resume(); } catch {} }
+function beep(freq, ms, when = 0, type = 'square', vol = .5) {
+  if (!actx || !settings.sound) return;
+  const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + ms / 1000);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + .05);
+}
+function siren() {
+  if (!actx || !settings.sound) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = 'sawtooth'; g.gain.value = .45;
+  for (let i = 0; i < 6; i++) { o.frequency.linearRampToValueAtTime(1500, t + i * .5 + .25); o.frequency.linearRampToValueAtTime(700, t + i * .5 + .5); }
+  o.frequency.setValueAtTime(700, t); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 3); sirenNode = o;
+}
+// The sound is the user's pick per alert type; higher tiers just repeat it more urgently.
+function playSound(name, tier = 1) {
+  if (!settings.sound || !name || name === 'none') return;
+  ensureAudio();
+  if (name === 'beeps') for (let i = 0; i < tier + 1; i++) beep(880 + tier * 150, 130, i * .2);
+  else if (name === 'triple') for (let i = 0; i < 3; i++) beep(1200, 150, i * .25);
+  else if (name === 'chime') { beep(660, 300, 0, 'sine'); beep(880, 420, .25, 'sine'); }
+  else if (name === 'alarm') for (let i = 0; i < 3 + tier; i++) beep(1200, 120, i * .18, 'sawtooth');
+  else if (name === 'siren') siren();
+}
+function say(text) {
+  if (!settings.voice || !text) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u); } catch {}
+}
+const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+const LN = NATIVE ? Capacitor.Plugins.LocalNotifications : null;
+let noteId = 1;
+// Lock-screen / background alerts. Native uses Capacitor local notifications (foreground presentation is enabled in capacitor.config.json);
+// plain browsers fall back to the Notification API.
+async function ensureNotifPermission() {
+  try {
+    if (LN) { const p = await LN.checkPermissions(); if (p.display !== 'granted') await LN.requestPermissions(); }
+    else if ('Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
+  } catch {}
+}
+function notify(title, body, quiet) {
+  if (!settings.notif) return;
+  if (LN) LN.schedule({ notifications: [{ id: noteId++ % 2147483000, title, body, sound: settings.sound && !quiet ? 'default' : undefined }] }).catch(() => {});
+  else if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(title, { body, silent: !settings.sound || !!quiet }); } catch {} }
+}
+let sirenNode = null;
+const alertsEl = document.getElementById('alerts');
+function stopNoise() {
+  try { sirenNode && sirenNode.stop(); } catch {} sirenNode = null;
+  try { speechSynthesis.cancel(); } catch {}
+}
+// OK = this alert is done: stop the noise and never fire it again for this spot (until you've driven clear and re-armed).
+function dismissCard(card, id) {
+  stopNoise();
+  if (id) dismissed.add(id);
+  if (card) card.remove();
+}
+function showCard(title, body, kind, tier, id) {
+  alertsEl.querySelectorAll('.card').forEach(c => { if (c.dataset.id === id) c.remove(); });
+  const c = document.createElement('div');
+  c.className = 'card ' + kind + ' t' + tier; c.dataset.id = id;
+  c.setAttribute('role', 'alert');
+  c.innerHTML = '<div class="ct"></div><div class="cb"></div><button class="ok">OK</button>';
+  c.querySelector('.ct').textContent = title; c.querySelector('.cb').textContent = body;
+  c.querySelector('.ok').onclick = () => dismissCard(c, id);
+  alertsEl.appendChild(c);
+}
+function alertUser(tier, label, kind, id, d) {
+  if (!KINDS[kind] || !settings[kind]) return;   // police stations: banner only
+  const phrase = (settings.phrases[kind] || '').replace('{dist}', fmt(d || 0));
+  const title = kind === 'military' ? 'TAKE DOWN RADAR' : tier === 3 ? KINDS[kind] + ' NOW' : KINDS[kind] + ' ahead';
+  if (settings.text) showCard(title, label, kind, tier, id);
+  const quiet = !!settings.silent[kind];
+  notify(title, label, quiet);
+  if (quiet) return;   // silent mode: visual only
+  playSound(settings.sounds[kind], tier);
+  if (phrase) setTimeout(() => say(phrase), 900);
+  if (tier >= 2 || kind === 'military') flash();
+  vibrate(tier === 1 ? [200] : tier === 2 ? [300, 100, 300, 100, 300] : [800, 150, 800, 150, 800]);
+}
+function vibrate(p) { if (!settings.vibrate) return; try { navigator.vibrate && navigator.vibrate(p); } catch {} }
+function flash() { if (!settings.live) return; const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
+
+// ---------- Screen wake lock ----------
+let wake = null;
+async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  paintPosition();
+  if (driving && !NATIVE) keepAwake();
+});
+
+// ---------- UI ----------
+function setStatus(s) { document.getElementById('status').textContent = s; }
+const recenterBtn = document.getElementById('recenter');
+function setFollow(v) { follow = v; recenterBtn.hidden = v; if (v && pos) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 15)); }
+recenterBtn.onclick = () => setFollow(true);
+const setEl = document.getElementById('settings');
+document.getElementById('setBtn').onclick = () => setEl.hidden = false;
+document.getElementById('closeSet').onclick = () => setEl.hidden = true;
+setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
+setEl.querySelectorAll('input[data-k]').forEach(i => {
+  i.checked = settings[i.dataset.k];
+  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
+});
+function applyTheme() {
+  const t = settings.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : settings.theme;
+  document.documentElement.dataset.theme = t;
+}
+applyTheme();
+const themeEl = document.getElementById('theme'); themeEl.value = settings.theme;
+themeEl.onchange = () => { settings.theme = themeEl.value; saveSettings(); applyTheme(); };
+// Per-alert custom words + sound.
+{
+  const box = document.getElementById('custom');
+  for (const k of Object.keys(KINDS)) {
+    const row = document.createElement('div'); row.className = 'row'; row.style.flexWrap = 'wrap';
+    row.innerHTML = '<b style="flex:1 0 100%"></b><label style="flex:1 0 100%"><input type="checkbox" class="sil"> Silent (no sound, voice or vibration)</label><input type="text" maxlength="80" aria-label="Words"><select aria-label="Sound"></select><button style="padding:8px 12px">&#9654;</button>';
+    row.querySelector('b').textContent = KINDS[k];
+    const txt = row.querySelector('input[type=text]'), sel = row.querySelector('select'), test = row.querySelector('button');
+    const sil = row.querySelector('.sil'); sil.checked = !!settings.silent[k];
+    sil.onchange = () => { settings.silent[k] = sil.checked; saveSettings(); };
+    txt.value = settings.phrases[k]; txt.placeholder = '(say nothing)';
+    for (const [v, n] of Object.entries(SOUND_NAMES)) sel.add(new Option(n, v));
+    sel.value = settings.sounds[k];
+    txt.oninput = () => { settings.phrases[k] = txt.value; saveSettings(); };
+    sel.onchange = () => { settings.sounds[k] = sel.value; saveSettings(); test.click(); };
+    test.onclick = () => { stopNoise(); ensureAudio(); playSound(sel.value, 2); setTimeout(() => say(txt.value.replace('{dist}', '0.5 miles')), 900); };
+    box.appendChild(row);
+  }
+}
+document.getElementById('testSnd').onclick = () => { ensureAudio(); playSound(settings.sounds.camera, 1); setTimeout(() => say((settings.phrases.camera || '').replace('{dist}', '0.5 miles')), 900); };
+setEl.querySelectorAll('input[data-k=crash],input[data-k=closure]').forEach(i => i.addEventListener('change', drawIncidents));
+const milesEl = document.getElementById('miles'), milesVal = document.getElementById('milesVal');
+const showMiles = () => milesVal.textContent = settings.miles + ' mi';
+milesEl.value = settings.miles; showMiles();
+milesEl.oninput = () => { settings.miles = +milesEl.value; showMiles(); saveSettings(); };
+document.getElementById('simChk').onchange = e => {
+  sim = e.target.checked;
+  setStatus(sim ? 'Sim mode: tap the map to drive there' : summary());
+  if (sim) setFollow(false);
+};
+// Sim: move in 40 m steps toward the tapped point at ~45 mph.
+let simTimer = null;
+function simMove(tlat, tlon) {
+  clearInterval(simTimer);
+  if (!pos) { onPosition(tlat, tlon, null, 0); return; }
+  simTimer = setInterval(() => {
+    const d = dist(pos.lat, pos.lon, tlat, tlon);
+    if (d < 40) { clearInterval(simTimer); onPosition(tlat, tlon, null, 0); return; }
+    const f = 40 / d;
+    onPosition(pos.lat + (tlat - pos.lat) * f, pos.lon + (tlon - pos.lon) * f, bearing(pos.lat, pos.lon, tlat, tlon), 20);
+  }, 2000);
+}
+
+let bgId = null;
+// GPS is the main battery cost, so it runs in two modes. Idle (not driving): coarse, wakes only after you move ~250 m.
+// Drive: fine, every ~25 m. The switch happens automatically from the speed you're moving at.
+const wantMode = () => (!settings.autoDrive || sim || driving || Date.now() - lastMoveAt < CFG.driveHoldMs) ? 'drive' : 'idle';
+async function setGpsMode(mode) {
+  if (!radarOn || gpsSwitching || mode === gpsMode) return;
+  gpsSwitching = true; gpsMode = mode;
+  const drive = mode === 'drive';
+  try {
+    if (NATIVE) {
+      const BG = Capacitor.Plugins.BackgroundGeolocation;
+      if (bgId !== null) { const old = bgId; bgId = null; await BG.removeWatcher({ id: old }); }
+      bgId = await BG.addWatcher({
+        backgroundMessage: 'Road Watch is watching for cameras, bases, crashes and closed roads.',
+        backgroundTitle: 'Road Watch active',
+        requestPermissions: true, stale: false, distanceFilter: drive ? CFG.gpsDriveFilterM : CFG.gpsIdleFilterM,
+      }, (loc, err) => {
+        if (err) return setStatus('GPS error: ' + (err.code === 'NOT_AUTHORIZED' ? 'allow location "Always" in Settings' : err.message));
+        if (loc && !sim) onPosition(loc.latitude, loc.longitude, loc.bearing, loc.speed >= 0 ? loc.speed : null);
+      });
+    } else {
+      if (!navigator.geolocation) return setStatus('This browser has no GPS access. Use Sim mode.');
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition(
+        p => { if (!sim) onPosition(p.coords.latitude, p.coords.longitude, p.coords.heading, p.coords.speed); },
+        e => setStatus('GPS error: ' + e.message + (location.protocol !== 'https:' ? ' (needs https)' : '')),
+        { enableHighAccuracy: drive, maximumAge: drive ? 1000 : 60000, timeout: 30000 });
+    }
+  } finally { gpsSwitching = false; }
+}
+function stopRadar() {
+  radarOn = false; gpsMode = null;
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (bgId !== null) { Capacitor.Plugins.BackgroundGeolocation.removeWatcher({ id: bgId }); bgId = null; }
+  try { wake && wake.release(); wake = null; } catch {}
+  try { actx && actx.suspend(); } catch {}
+}
+async function startRadar() {
+  radarOn = true;
+  ensureAudio();
+  await ensureNotifPermission();
+  setGpsMode(wantMode());
+}
+const radarBtn = document.getElementById('radarBtn');
+function setRadar(on) {
+  radarBtn.classList.toggle('on', on); radarBtn.setAttribute('aria-checked', on);
+  radarBtn.textContent = on ? 'Radar ON' : 'Radar OFF';
+  store.set('rw_radar', on);
+  if (on) { startRadar(); setStatus(summary()); } else { stopRadar(); setStatus('Radar off'); document.getElementById('threat').textContent = 'Radar off'; }
+}
+radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
+
+// Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
+{
+  const cache = store.get('rw_cache', null);
+  if (cache) { features = cache.features; lastFetch = cache.lastFetch; drawFeatures(); }
+  document.getElementById('threat').textContent = 'Radar off';
+  setStatus(summary());
+  loadHotspots();
+  // Google-Maps style: open centered on you, following; panning away shows the recenter button.
+  setFollow(true);
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
+    p => { if (!pos) me.setLatLng([p.coords.latitude, p.coords.longitude]).addTo(map); map.setView([p.coords.latitude, p.coords.longitude], 15, { animate: false }); },
+    () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  if (NATIVE && store.get('rw_radar', true)) setRadar(true);   // native: on by default, idle until it detects driving
+}
+</script>
+</body>
+</html>

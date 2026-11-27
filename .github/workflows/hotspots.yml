@@ -1,0 +1,22 @@
+name: Weekly cop-spot bot
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # every Monday 06:00 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  hotspots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: node scripts/find-hotspots.js
+      - run: cp hotspots.json www/hotspots.json || true
+      - name: Commit if changed
+        run: |
+          git config user.name "hotspot-bot"
+          git config user.email "hotspot-bot@users.noreply.github.com"
+          git add hotspots.json www/hotspots.json
+          git diff --cached --quiet || (git commit -m "Weekly hotspot refresh" && git push)
