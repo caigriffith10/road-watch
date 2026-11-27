@@ -171,7 +171,7 @@ const CFG = {
   militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
   zoneM: 1.5 * 1609.34,           // 1.5 mile outline around courthouses (police overridden below)
   zoneMByKind: { police: 0.25 * 1609.34, courthouse: 0.25 * 1609.34 },   // police and courthouse: 0.5 mile across (0.25 mi radius)
-  schoolM: 300,                   // school zone outline radius (about 1000 ft); a camera sits where each road enters and leaves it
+  schoolM: 450,                   // school zone circle radius in meters (was 300; +50%) around each school's camera
   fetchRadiusKm: 20,
   refetchKm: 8,
   nativeApiBase: 'https://road-watch-rouge.vercel.app',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
