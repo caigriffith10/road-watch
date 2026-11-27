@@ -26,7 +26,8 @@
    "lat": 32.32043,
    "lon": -84.0188,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 4,
@@ -75,7 +76,8 @@
     32.43786,
     -83.75846
    ],
-   "road": "US 41;GA 7"
+   "road": "US 41;GA 7",
+   "nocam": true
   },
   {
    "id": 9,
@@ -485,7 +487,8 @@
     32.68873,
     -83.63551
    ],
-   "road": "Hawkinsville Road"
+   "road": "Hawkinsville Road",
+   "nocam": true
   },
   {
    "id": 49,
@@ -633,7 +636,8 @@
     32.73229,
     -83.69936
    ],
-   "road": "Jones Road"
+   "road": "Jones Road",
+   "nocam": true
   },
   {
    "id": 63,
@@ -655,7 +659,8 @@
     32.59809,
     -83.6034
    ],
-   "road": "Wellborn Road"
+   "road": "Wellborn Road",
+   "nocam": true
   },
   {
    "id": 65,
@@ -666,7 +671,8 @@
     32.63782,
     -83.6129
    ],
-   "road": "North Davis Drive"
+   "road": "North Davis Drive",
+   "nocam": true
   },
   {
    "id": 66,
@@ -710,7 +716,8 @@
     32.71995,
     -83.65135
    ],
-   "road": "Hawkinsville Road"
+   "road": "Hawkinsville Road",
+   "nocam": true
   },
   {
    "id": 70,
@@ -729,7 +736,8 @@
     32.66167,
     -83.68931
    ],
-   "road": "Simmons Road"
+   "road": "Simmons Road",
+   "nocam": true
   },
   {
    "id": 72,
@@ -1311,7 +1319,8 @@
    "lat": 32.62265,
    "lon": -83.34489,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 129,
@@ -1385,7 +1394,8 @@
    "lat": 32.86106,
    "lon": -83.755,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 136,
@@ -1451,7 +1461,8 @@
     33.02657,
     -83.92258
    ],
-   "road": "Brooklyn Avenue"
+   "road": "Brooklyn Avenue",
+   "nocam": true
   },
   {
    "id": 142,
@@ -1637,7 +1648,8 @@
     32.83803,
     -83.63484
    ],
-   "road": "Washington Avenue"
+   "road": "Washington Avenue",
+   "nocam": true
   },
   {
    "id": 160,
@@ -1656,7 +1668,8 @@
    "lat": 32.89161,
    "lon": -83.72096,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 162,
@@ -1768,7 +1781,8 @@
    "lat": 32.78153,
    "lon": -83.68018,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 173,
@@ -1828,7 +1842,8 @@
     32.83407,
     -83.63799
    ],
-   "road": "Hemlock Street"
+   "road": "Hemlock Street",
+   "nocam": true
   },
   {
    "id": 179,
@@ -1839,7 +1854,8 @@
     32.84292,
     -83.65143
    ],
-   "road": "Vineville Avenue"
+   "road": "Vineville Avenue",
+   "nocam": true
   },
   {
    "id": 180,
@@ -1902,7 +1918,8 @@
     32.85918,
     -83.705
    ],
-   "road": "Ayers Road"
+   "road": "Ayers Road",
+   "nocam": true
   },
   {
    "id": 186,
@@ -1932,7 +1949,8 @@
     32.85163,
     -83.58594
    ],
-   "road": "Jeffersonville Road"
+   "road": "Jeffersonville Road",
+   "nocam": true
   },
   {
    "id": 189,
@@ -2009,7 +2027,8 @@
     32.84522,
     -83.65508
    ],
-   "road": "Vineville Avenue"
+   "road": "Vineville Avenue",
+   "nocam": true
   },
   {
    "id": 196,
@@ -2113,7 +2132,8 @@
    "lat": 32.89108,
    "lon": -83.72195,
    "cam": null,
-   "road": ""
+   "road": "",
+   "nocam": true
   },
   {
    "id": 206,

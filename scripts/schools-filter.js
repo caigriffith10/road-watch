@@ -15,7 +15,7 @@ const NOT_A_SCHOOL = /juvenile|detention|youth development|virtual|etc|correct
 const OPEN = new Set([1, 3, 4, 5, 8]);   // NCES school_status: 1 open, 3 new, 4 added, 5 changed boundary, 8 reopened (2 closed, 6 inactive, 7 future are excluded)
 const PRIVATE = /christian|academy|baptist|catholic|saint|st\.|lutheran|montessori|prep|day school|church|covenant|chapel|adventist|methodist|presbyterian|episcopal|private/i;
 // No camera: the school opted out of enforcement (41NBC, May 2025), or state law no longer allows it at that spot (Perry police chief).
-const NO_CAMERA = /stratford academy|first presbyterian day|perry middle/i;
+const NO_CAMERA = /stratford academy|first presbyterian day|perry middle|southland academy|westfield school|christian|baptist|evergreen|covenant academy|saint |st. |catholic|windsor academy|twiggs academy|monroe academy|tattnall square|chapel hill academy|mount de sales|vineville academy|central fellowship/i;   // plus every private school: public schools keep theirs
 
 const STOP = new Set(['school', 'the', 'of', 'and', 'at']);
 const tokens = n => new Set(String(n).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(t => t && !STOP.has(t)));
