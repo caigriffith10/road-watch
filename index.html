@@ -133,6 +133,7 @@
     <label class="row">Likely cop spots (weekly bot) <input type="checkbox" data-k="hotspot"></label>
     <label class="row">School zones &amp; cameras <input type="checkbox" data-k="school"></label>
     <label class="row">School cameras only in school hours <input type="checkbox" data-k="schoolHoursOnly"></label>
+    <label class="row">Show / alert estimated school cameras (not confirmed) <input type="checkbox" data-k="estimatedCams"></label>
     <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
     <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
     <label class="row">Police station zones (0.5 mi across) <input type="checkbox" data-k="police"></label>
@@ -246,7 +247,7 @@ const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down rad
   police: 'Police station area', courthouse: 'Courthouse area' };
 const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', courthouse: 'chime' };
 const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
-const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, courthouse: true, school: true, schoolHoursOnly: true, sound: true, voice: true, vibrate: true,
+const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, courthouse: true, school: true, schoolHoursOnly: true, estimatedCams: true, sound: true, voice: true, vibrate: true,
   live: true, text: true, notif: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
 const saved = store.get('rw_settings', {});
 const settings = Object.assign({}, DEFAULTS, saved);
@@ -292,7 +293,7 @@ function drawFeatures() {
       L.circleMarker([f.lat, f.lon], { radius: 5, color: '#fff', weight: 2, fillColor: COLORS.school, fillOpacity: 1 }).bindTooltip('School zone: ' + f.name + (f.unverified ? ' (unverified)' : '')).addTo(layer);
       continue;
     }
-    if (f.school && !settings.school) continue;
+    if (f.school && (!settings.school || (!f.confirmed && !settings.estimatedCams))) continue;
     if (f.kind === 'military') {
       L.polygon(f.rings, { color: COLORS.military, weight: 3, fillColor: COLORS.military, fillOpacity: .28 }).bindTooltip(f.name).addTo(layer);
     } else if (ZONES.has(f.kind)) {
@@ -610,7 +611,7 @@ function evaluate() {
       continue;
     }
     if (f.kind === 'school') continue;
-    if (f.school && (!settings.school || !(sim || !settings.schoolHoursOnly || schoolHours()))) { if (fired.has(f.id)) consider(f, 0, 9999); continue; }
+    if (f.school && (!settings.school || (!f.confirmed && !settings.estimatedCams) || !(sim || !settings.schoolHoursOnly || schoolHours()))) { if (fired.has(f.id)) consider(f, 0, 9999); continue; }
     const d = dist(pos.lat, pos.lon, f.lat, f.lon);
     if (d > (ZONES.has(f.kind) ? zoneR(f.kind) + 500 : 3000)) { if (fired.has(f.id)) consider(f, 0, d); const c = zoneCircles.get(f.id); if (c && c._in) { c._in = false; c.setStyle({ weight: 2, fillOpacity: .04, dashArray: '6 6' }); } continue; }
     if (f.kind === 'camera') {
@@ -796,7 +797,7 @@ document.getElementById('closeSet').onclick = () => setEl.hidden = true;
 setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
 setEl.querySelectorAll('input[data-k]').forEach(i => {
   i.checked = settings[i.dataset.k];
-  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k) || i.dataset.k === 'school') drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
+  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k) || i.dataset.k === 'school' || i.dataset.k === 'estimatedCams') drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
 });
 function applyTheme() {
   const t = settings.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : settings.theme;
