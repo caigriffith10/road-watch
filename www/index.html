@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1117">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Road Watch">
 <title>Road Watch</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -34,7 +36,10 @@
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg);
     font: 15px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  #app { height: 100%; position: relative; }
+  html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
+  #app { height: 100%; height: 100dvh; position: relative; }
+  button { min-height: 44px; -webkit-user-select: none; user-select: none; }
   #banner { position: absolute; z-index: 1000; left: 10px; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 10px);
     padding: 8px 14px; background: var(--panel); border: 1px solid #30363d; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.3);
     display: flex; gap: 12px; align-items: center; }
@@ -54,7 +59,7 @@
     box-shadow: 0 2px 10px rgba(0,0,0,.45); color: #1f6feb; }
   #recenter[hidden] { display: none; }
   #legend { position: absolute; z-index: 999; left: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); background: var(--panel);
-    border: 1px solid #30363d; border-radius: 10px; padding: 6px 9px; font-size: 11px; display: grid; gap: 3px; opacity: .92; pointer-events: none; }
+    border: 1px solid #30363d; border-radius: 10px; padding: 6px 9px; font-size: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px; opacity: .92; pointer-events: none; white-space: nowrap; }
   #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
   .row input[type=text] { width: 55%; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid #30363d; background: var(--bg); color: var(--fg); }
   .row select { font: inherit; }
@@ -454,6 +459,7 @@ function onPosition(lat, lon, gpsHeading, speedMs) {
   if (!isActive()) {
     document.getElementById('banner').className = 'lvl0'; document.getElementById('threat').textContent = 'Standing by';
     setStatus('Turns on automatically when you start driving');
+    laPush(laStateNow({ title: 'Standing by', detail: 'Starts when you drive', kind: 'clear' }));
     return;
   }
   if (now - lastEval < 1000) return;   // battery: at most one evaluation per second
@@ -525,6 +531,7 @@ function evaluate() {
   banner.hidden = !settings.live;
   banner.className = 'lvl' + (top ? top.tier : 0);
   document.getElementById('threat').textContent = top ? top.label : 'All clear';
+  laPush(top ? laStateNow({ title: top.label.split(' · ')[0], detail: top.label.split(' · ').slice(1).join(' · '), tier: top.tier, kind: top.kind }) : laStateNow({ title: 'All clear', kind: 'clear' }));
 }
 const fmt = m => m < 1609 * 0.25 ? Math.round(m * 3.281 / 50) * 50 + ' ft' : (m / 1609.34).toFixed(1) + ' mi';
 
@@ -559,6 +566,25 @@ function say(text) {
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u); } catch {}
 }
 const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+// ---------- Live Activity (Lock Screen + Dynamic Island), iPhone 14 Pro and newer ----------
+const LA = NATIVE && Capacitor.registerPlugin ? Capacitor.registerPlugin('LiveActivity') : null;
+let laRunning = false, laSig = '', laAt = 0;
+function laStateNow(over) {
+  return Object.assign({ title: 'Road Watch', detail: '', tier: 0, kind: 'clear', speedMph: pos ? Math.round(pos.speed * 2.23694) : 0 }, over);
+}
+// Pushes only when something visible changed (or speed drifted 5+ mph / 15 s) to stay inside iOS's update budget and save battery.
+function laPush(st, alert) {
+  if (!LA || !radarOn) return;
+  const sig = st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind;
+  const now = Date.now();
+  const speedMoved = Math.abs(st.speedMph - (laPush.lastSpeed ?? -99)) >= 5 && now - laAt > 10000;
+  if (!alert && sig === laSig && !speedMoved && now - laAt < 15000) return;
+  laSig = sig; laAt = now; laPush.lastSpeed = st.speedMph;
+  const call = laRunning ? LA.update(Object.assign({}, st, alert || {})) : LA.start(st).then(() => { laRunning = true; });
+  Promise.resolve(call).catch(e => { if (String(e && (e.message || e)).includes('not running')) laRunning = false; });
+}
+function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Road Watch active', detail: 'Standing by until you drive' })); }
+function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end()).catch(() => {}); } }
 const LN = NATIVE ? Capacitor.Plugins.LocalNotifications : null;
 let noteId = 1;
 // Lock-screen / background alerts. Native uses Capacitor local notifications (foreground presentation is enabled in capacitor.config.json);
@@ -603,6 +629,7 @@ function alertUser(tier, label, kind, id, d) {
   if (settings.text) showCard(title, label, kind, tier, id);
   const quiet = !!settings.silent[kind];
   notify(title, label, quiet);
+  if (!quiet) laPush(laStateNow({ title: label.split(' · ')[0], detail: label.split(' · ').slice(1).join(' · '), tier, kind }), { alert: true, alertTitle: title, alertBody: label });
   if (quiet) return;   // silent mode: visual only
   playSound(settings.sounds[kind], tier);
   if (phrase) setTimeout(() => say(phrase), 900);
@@ -618,6 +645,7 @@ async function keepAwake() { try { wake = await navigator.wakeLock.request('scre
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   paintPosition();
+  if (radarOn) laStart();
   if (driving && !NATIVE) keepAwake();
 });
 
@@ -748,7 +776,7 @@ function setRadar(on) {
   radarBtn.classList.toggle('on', on); radarBtn.setAttribute('aria-checked', on);
   radarBtn.textContent = on ? 'Radar ON' : 'Radar OFF';
   store.set('rw_radar', on);
-  if (on) { startRadar(); setStatus(summary()); } else { stopRadar(); setStatus('Radar off'); document.getElementById('threat').textContent = 'Radar off'; }
+  if (on) { startRadar(); laStart(); setStatus(summary()); } else { laEnd(); stopRadar(); setStatus('Radar off'); document.getElementById('threat').textContent = 'Radar off'; }
 }
 radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 

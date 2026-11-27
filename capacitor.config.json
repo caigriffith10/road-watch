@@ -2,6 +2,11 @@
   "appId": "com.roadwatch.app",
   "appName": "Road Watch",
   "webDir": "www",
+  "backgroundColor": "#0d1117",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false
+  },
   "plugins": {
     "LocalNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]

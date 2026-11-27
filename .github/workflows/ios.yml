@@ -9,6 +9,10 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: node scripts/copy-web.js && npx cap sync ios
+      - name: Add Live Activity plugin + widget extension
+        run: |
+          gem install xcodeproj --user-install || sudo gem install xcodeproj
+          ruby scripts/add-live-activity.rb
       - name: Build (unsigned)
         working-directory: ios/App
         run: |
