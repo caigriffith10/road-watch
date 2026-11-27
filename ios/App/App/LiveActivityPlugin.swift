@@ -17,6 +17,7 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "radarState", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
     ]
 
     @available(iOS 16.2, *)
@@ -74,6 +75,17 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve()
         }
+    }
+
+    /// Diagnostics for the in-app "Test Live Activity" button.
+    @objc func status(_ call: CAPPluginCall) {
+        var enabled = false, count = 0
+        if #available(iOS 16.2, *) {
+            enabled = ActivityAuthorizationInfo().areActivitiesEnabled
+            count = Activity<RoadWatchAttributes>.activities.count
+        }
+        let plugins = Bundle.main.builtInPlugInsPath.flatMap { try? FileManager.default.contentsOfDirectory(atPath: $0) } ?? []
+        call.resolve(["enabled": enabled, "count": count, "widget": plugins.contains { $0.contains("RoadWatchWidget") }])
     }
 
     @objc func radarState(_ call: CAPPluginCall) {
