@@ -460,8 +460,9 @@ function onPosition(lat, lon, gpsHeading, speedMs) {
 }
 function paintPosition() {
   if (!pos) return;
-  me.setLatLng([pos.lat, pos.lon]); if (!map.hasLayer(me)) me.addTo(map);
-  if (follow) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 15), { animate: false });
+  userLL = [pos.lat, pos.lon];
+  me.setLatLng(userLL); if (!map.hasLayer(me)) me.addTo(map);
+  if (follow) map.setView(userLL, Math.max(map.getZoom(), 15), { animate: false });
   document.getElementById('speed').firstChild.nodeValue = Math.round(pos.speed * 2.23694);
 }
 
@@ -620,7 +621,23 @@ document.addEventListener('visibilitychange', () => {
 // ---------- UI ----------
 function setStatus(s) { document.getElementById('status').textContent = s; }
 const recenterBtn = document.getElementById('recenter');
-function setFollow(v) { follow = v; recenterBtn.hidden = v; if (v && pos) map.setView([pos.lat, pos.lon], Math.max(map.getZoom(), 15)); }
+// Last place we know you are, even when the radar is off and `pos` isn't being tracked.
+let userLL = null;
+function goToMe(lat, lon) {
+  userLL = [lat, lon];
+  me.setLatLng(userLL); if (!map.hasLayer(me)) me.addTo(map);
+  if (follow) map.setView(userLL, Math.max(map.getZoom(), 15), { animate: true });
+}
+function setFollow(v) {
+  follow = v; recenterBtn.hidden = v;
+  if (!v) return;
+  if (pos) goToMe(pos.lat, pos.lon); else if (userLL) goToMe(userLL[0], userLL[1]);
+  // Always ask for a fresh fix too: with the radar off (or standing by) there may be no live position yet.
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
+    p => goToMe(p.coords.latitude, p.coords.longitude),
+    e => setStatus('Cannot find you: ' + e.message + (location.protocol !== 'https:' && location.hostname !== 'localhost' ? ' (needs https)' : '')),
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 });
+}
 recenterBtn.onclick = () => setFollow(true);
 const setEl = document.getElementById('settings');
 document.getElementById('setBtn').onclick = () => setEl.hidden = false;
@@ -741,9 +758,6 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
   loadHotspots();
   // Google-Maps style: open centered on you, following; panning away shows the recenter button.
   setFollow(true);
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(
-    p => { if (!pos) me.setLatLng([p.coords.latitude, p.coords.longitude]).addTo(map); map.setView([p.coords.latitude, p.coords.longitude], 15, { animate: false }); },
-    () => {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   if (NATIVE && store.get('rw_radar', true)) setRadar(true);   // native: on by default, idle until it detects driving
 }
 </script>
