@@ -1,4 +1,4 @@
 const fs = require('fs');
 fs.mkdirSync('www', { recursive: true });
-fs.copyFileSync('index.html', 'www/index.html');
-if (fs.existsSync('hotspots.json')) fs.copyFileSync('hotspots.json', 'www/hotspots.json');
+for (const f of ['index.html', 'hotspots.json', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-512.png'])
+  if (fs.existsSync(f)) fs.copyFileSync(f, 'www/' + f);
