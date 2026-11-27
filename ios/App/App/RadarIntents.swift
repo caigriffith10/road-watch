@@ -51,11 +51,12 @@ enum RadarCommand {
     /// Runs the pending command if any; retries for ~15 s while the page isn't ready.
     static func flush(attempt: Int = 0) {
         guard let cmd = UserDefaults.standard.string(forKey: key) else { return }
-        let js = "(window.rwRadarCommand && window.rwRadarCommand('\(cmd)')) === true"
+        let js = "(window.rwRadarCommand && window.rwRadarCommand('\(cmd)')) || ''"
         if let wv = webView {
             wv.evaluateJavaScript(js) { result, _ in
-                if (result as? Bool) == true {
+                if let state = result as? String, state == "on" || state == "off" {
                     UserDefaults.standard.removeObject(forKey: key)
+                    if cmd != "dismiss" { RadarLive.announce(on: state == "on") }   // visible confirmation even though the app stays closed
                 } else {
                     retry(attempt)
                 }

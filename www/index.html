@@ -177,7 +177,7 @@ const CFG = {
   refetchKm: 8,
   nativeApiBase: 'https://road-watch-rouge.vercel.app',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
   incidentRefreshMs: 5 * 60e3,
-  gpsIdleFilterM: 250,            // battery: while not driving, GPS only wakes after you move this far
+  gpsIdleFilterM: 80,             // battery: while not driving, GPS only wakes after you move this far (small so driving is noticed within ~150 m)
   gpsDriveFilterM: 25,            // while driving
   driveHoldMs: 60e3,              // stay in fast-GPS mode this long after last fast movement
   incidentAlert: [1200, 400],     // meters: heads-up, warning
@@ -189,7 +189,7 @@ const CFG = {
   hotspotMinScore: 5,             // only plot cop spots that matter: median crossovers / pull-offs right next to a speed-limit drop
   hotspotTiers: [600, 250],       // meters: heads-up, warning
   driveStartMs: 9,                // ~20 mph: sustained speed above this means "in a car"
-  driveFixes: 3,                  // consecutive GPS fixes above driveStartMs to switch on
+  driveFixes: 2,                  // consecutive GPS fixes above driveStartMs to switch on
   driveKeepMs: 2.5,               // anything above this (~5 mph) keeps the drive "alive" through traffic/lights
   driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
 };
@@ -750,9 +750,13 @@ function laPush(st, alert) {
   if (!alert && sig === laSig && !speedMoved && now - laAt < 15000) return;
   laSig = sig; laAt = now; laPush.lastSpeed = st.speedMph;
   const call = laRunning ? LA.update(Object.assign({}, st, alert || {})) : LA.start(st).then(() => { laRunning = true; });
-  Promise.resolve(call).catch(e => { if (String(e && (e.message || e)).includes('not running')) laRunning = false; });
+  Promise.resolve(call).catch(e => {
+    const m = String(e && (e.message || e));
+    if (m.includes('not running')) laRunning = false;
+    else { laSig = ''; if (!laPush.warned) { laPush.warned = true; setStatus('Live Activity: ' + m); } }   // e.g. turned off in iOS Settings / app not in foreground
+  });
 }
-function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Road Watch active', detail: 'Standing by until you drive' })); }
+function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive' })); }
 function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end()).catch(() => {}); } }
 const LN = NATIVE ? Capacitor.Plugins.LocalNotifications : null;
 let noteId = 1;
@@ -811,6 +815,7 @@ function dismissCard(card, id) {
   stopNoise();
   if (id) dismissed.add(id);
   if (card) card.remove();
+  laPush(laStateNow({ title: 'All clear', kind: 'clear' }));   // warning is dismissed: the Live Activity goes back to calm
 }
 function showCard(title, body, kind, tier, id) {
   alertsEl.querySelectorAll('.card').forEach(c => { if (c.dataset.id === id) c.remove(); });
@@ -976,6 +981,7 @@ async function startRadar() {
 }
 const radarBtn = document.getElementById('radarBtn');
 function setRadar(on) {
+  fired.clear(); dismissed.clear(); lastAlertId = null; stopNoise();   // fresh start: every spot can alert again after the radar is switched off and on
   radarBtn.classList.toggle('on', on); radarBtn.setAttribute('aria-checked', on);
   radarBtn.textContent = on ? 'Radar ON' : 'Radar OFF';
   store.set('rw_radar', on);
@@ -984,10 +990,10 @@ function setRadar(on) {
 radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 // Called by the native "Toggle Radar" Shortcuts action (ios/App/App/RadarIntents.swift). cmd: 'toggle' | 'on' | 'off'.
 window.rwRadarCommand = cmd => {
-  if (cmd === 'dismiss') { dismissAllAlerts(); return true; }
+  if (cmd === 'dismiss') { dismissAllAlerts(); return radarBtn.classList.contains('on') ? 'on' : 'off'; }
   const now = radarBtn.classList.contains('on');
   setRadar(cmd === 'on' ? true : cmd === 'off' ? false : !now);
-  return true;   // tells native the page was ready and the command ran
+  return radarBtn.classList.contains('on') ? 'on' : 'off';   // tells native the page was ready, the command ran, and the new state
 };
 
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
