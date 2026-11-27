@@ -114,8 +114,6 @@
     <span><i style="background:var(--closure)"></i>Road closure</span>
     <span><i style="background:var(--crash)"></i>Crash</span>
     <span><i style="background:var(--cop)"></i>Police zone</span>
-    <span><i style="background:#b91c1c"></i>Fire zone</span>
-    <span><i style="background:#14b8a6"></i>Hospital zone</span>
     <span><i style="background:#d4a373"></i>Courthouse zone</span>
     <span><i style="background:var(--spot)"></i>Likely cop spot</span>
   </div>
@@ -135,8 +133,6 @@
     <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
     <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
     <label class="row">Police station zones (0.5 mi) <input type="checkbox" data-k="police"></label>
-    <label class="row">Fire station zones (1.5 mi) <input type="checkbox" data-k="fire"></label>
-    <label class="row">Hospital zones (1.5 mi) <input type="checkbox" data-k="hospital"></label>
     <label class="row">Courthouse zones (1.5 mi) <input type="checkbox" data-k="courthouse"></label>
     <h3>Driving</h3>
     <label class="row">Only turn on when driving (auto-detect) <input type="checkbox" data-k="autoDrive"></label>
@@ -169,7 +165,7 @@ const CFG = {
   cameraTiers: [800, 400, 150],   // meters: heads-up, warning, critical
   coneDeg: 45,                    // camera must be within this angle of your heading
   militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
-  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around fire stations, hospitals and courthouses
+  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around courthouses (police overridden below)
   zoneMByKind: { police: 0.5 * 1609.34 },   // per-type override: police stations get a half-mile outline
   fetchRadiusKm: 20,
   refetchKm: 8,
@@ -188,8 +184,8 @@ const CFG = {
   driveKeepMs: 2.5,               // anything above this (~5 mph) keeps the drive "alive" through traffic/lights
   driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
 };
-const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', fire: '#b91c1c', hospital: '#14b8a6', courthouse: '#d4a373', hotspot: '#ff2fb3' };
-const ZONES = new Set(['police', 'fire', 'hospital', 'courthouse']);
+const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', courthouse: '#d4a373', hotspot: '#ff2fb3' };
+const ZONES = new Set(['police', 'courthouse']);
 const zoneR = kind => CFG.zoneMByKind[kind] ?? CFG.zoneM;   // radius in meters for a zone type   // get a 1.5 mile outline and an enter-the-area alert
 const MIL_TYPES = new Set(['base','airfield','naval_base','barracks','training_area','danger_area','range','office']);
 
@@ -239,12 +235,12 @@ const store = {
 
 // ---------- User settings ----------
 const KINDS = { camera: 'Speed camera / trap', military: 'Military base', hotspot: 'Likely cop spot', crash: 'Crash', closure: 'Road closed',
-  police: 'Police station zone', fire: 'Fire station zone', hospital: 'Hospital zone', courthouse: 'Courthouse zone' };
+  police: 'Police station zone', courthouse: 'Courthouse zone' };
 const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down radar', hotspot: 'Cops often sit near here', crash: 'Crash ahead', closure: 'Road closed ahead',
-  police: 'Police station area', fire: 'Fire station area', hospital: 'Hospital area', courthouse: 'Courthouse area' };
-const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', fire: 'chime', hospital: 'chime', courthouse: 'chime' };
+  police: 'Police station area', courthouse: 'Courthouse area' };
+const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', courthouse: 'chime' };
 const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
-const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, fire: true, hospital: true, courthouse: true, sound: true, voice: true, vibrate: true,
+const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, courthouse: true, sound: true, voice: true, vibrate: true,
   live: true, text: true, notif: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
 const saved = store.get('rw_settings', {});
 const settings = Object.assign({}, DEFAULTS, saved);
@@ -334,8 +330,8 @@ async function fetchArea(lat, lon) {
   const bb = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(n => n.toFixed(4)).join(',');
   const q = `[out:json][timeout:40];(
     node["highway"="speed_camera"](${bb});
-    node["amenity"~"^(police|fire_station|hospital|courthouse)$"](${bb});
-    way["amenity"~"^(police|fire_station|hospital|courthouse)$"](${bb});
+    node["amenity"~"^(police|courthouse)$"](${bb});
+    way["amenity"~"^(police|courthouse)$"](${bb});
     way["landuse"="military"](${bb});
     way["military"](${bb});
     relation["landuse"="military"](${bb});
@@ -361,7 +357,7 @@ async function fetchArea(lat, lon) {
     setStatus('OSM load failed (' + err.message + '), using ' + (features.length ? 'cached data' : 'nothing'));
   } finally { fetching = false; }
 }
-const ZONE_TAGS = { police: 'police', fire_station: 'fire', hospital: 'hospital', courthouse: 'courthouse' };
+const ZONE_TAGS = { police: 'police', courthouse: 'courthouse' };
 function parseOverpass(els) {
   const out = [];
   for (const e of els) {
@@ -373,7 +369,7 @@ function parseOverpass(els) {
     } else if (ZONE_TAGS[t.amenity]) {
       const c = e.type === 'node' ? [e.lat, e.lon] : centroid(e.geometry || []);
       const k = ZONE_TAGS[t.amenity];
-      if (c) out.push({ id: e.type[0] + e.id, kind: k, lat: c[0], lon: c[1], name: name || { police: 'Police station', fire: 'Fire station', hospital: 'Hospital', courthouse: 'Courthouse' }[k] });
+      if (c) out.push({ id: e.type[0] + e.id, kind: k, lat: c[0], lon: c[1], name: name || { police: 'Police station', courthouse: 'Courthouse' }[k] });
     } else if (t.landuse === 'military' || MIL_TYPES.has(t.military)) {
       let rings = [];
       if (e.type === 'way' && e.geometry) rings = [e.geometry.map(g => [g.lat, g.lon])];
@@ -793,7 +789,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
 {
   const cache = store.get('rw_cache', null);
-  if (cache) { features = cache.features; lastFetch = cache.v === 2 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; they just lack fire/hospital/courthouse, so a refresh is forced
+  if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital'); lastFetch = cache.v === 2 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadHotspots();
