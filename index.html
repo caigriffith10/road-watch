@@ -134,7 +134,7 @@
     <label class="row">Likely cop spots (weekly bot) <input type="checkbox" data-k="hotspot"></label>
     <label class="row">Crashes <input type="checkbox" data-k="crash"></label>
     <label class="row">Closed roads <input type="checkbox" data-k="closure"></label>
-    <label class="row">Police station zones (1.5 mi) <input type="checkbox" data-k="police"></label>
+    <label class="row">Police station zones (0.5 mi) <input type="checkbox" data-k="police"></label>
     <label class="row">Fire station zones (1.5 mi) <input type="checkbox" data-k="fire"></label>
     <label class="row">Hospital zones (1.5 mi) <input type="checkbox" data-k="hospital"></label>
     <label class="row">Courthouse zones (1.5 mi) <input type="checkbox" data-k="courthouse"></label>
@@ -169,7 +169,8 @@ const CFG = {
   cameraTiers: [800, 400, 150],   // meters: heads-up, warning, critical
   coneDeg: 45,                    // camera must be within this angle of your heading
   militaryTiers: [1500, 500, 0],  // meters from boundary; 0 = inside
-  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around police, fire, hospital and courthouse
+  zoneM: 1.5 * 1609.34,           // 1.5 mile outline around fire stations, hospitals and courthouses
+  zoneMByKind: { police: 0.5 * 1609.34 },   // per-type override: police stations get a half-mile outline
   fetchRadiusKm: 20,
   refetchKm: 8,
   nativeApiBase: '',              // iPhone app: set to your deployed URL, e.g. https://road-watch.vercel.app (web build uses same-origin /api)
@@ -188,7 +189,8 @@ const CFG = {
   driveStopSec: 180,              // this long below driveKeepMs and the radar stands down
 };
 const COLORS = { camera: '#f0b429', military: '#a855f7', closure: '#ff9500', crash: '#ff3b30', police: '#4f8cff', fire: '#b91c1c', hospital: '#14b8a6', courthouse: '#d4a373', hotspot: '#ff2fb3' };
-const ZONES = new Set(['police', 'fire', 'hospital', 'courthouse']);   // get a 1.5 mile outline and an enter-the-area alert
+const ZONES = new Set(['police', 'fire', 'hospital', 'courthouse']);
+const zoneR = kind => CFG.zoneMByKind[kind] ?? CFG.zoneM;   // radius in meters for a zone type   // get a 1.5 mile outline and an enter-the-area alert
 const MIL_TYPES = new Set(['base','airfield','naval_base','barracks','training_area','danger_area','range','office']);
 
 // ---------- Geo helpers ----------
@@ -287,7 +289,7 @@ function drawFeatures() {
     } else if (ZONES.has(f.kind)) {
       if (!settings[f.kind]) continue;
       const color = COLORS[f.kind];
-      zoneCircles.set(f.id, L.circle([f.lat, f.lon], { radius: CFG.zoneM, color, weight: 2, dashArray: '6 6', fillColor: color, fillOpacity: .04 }).addTo(layer));
+      zoneCircles.set(f.id, L.circle([f.lat, f.lon], { radius: zoneR(f.kind), color, weight: 2, dashArray: '6 6', fillColor: color, fillOpacity: .04 }).addTo(layer));
       L.circleMarker([f.lat, f.lon], { radius: 6, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip(f.name).addTo(layer);
     } else {
       const color = COLORS[f.kind];
@@ -490,7 +492,7 @@ function evaluate() {
   const consider = (f, tier, d, label) => {
     const prev = fired.get(f.id) || 0;
     if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d); }
-    if (tier === 0 && prev && d > 2000) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
+    if (tier === 0 && prev && d > (ZONES.has(f.kind) ? zoneR(f.kind) + 300 : 2000)) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
     if (tier && !ZONES.has(f.kind) && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
   };
   for (const f of features) {
@@ -505,7 +507,7 @@ function evaluate() {
       continue;
     }
     const d = dist(pos.lat, pos.lon, f.lat, f.lon);
-    if (d > (ZONES.has(f.kind) ? CFG.zoneM + 500 : 3000)) { if (fired.has(f.id)) consider(f, 0, d); const c = zoneCircles.get(f.id); if (c && c._in) { c._in = false; c.setStyle({ weight: 2, fillOpacity: .04, dashArray: '6 6' }); } continue; }
+    if (d > (ZONES.has(f.kind) ? zoneR(f.kind) + 500 : 3000)) { if (fired.has(f.id)) consider(f, 0, d); const c = zoneCircles.get(f.id); if (c && c._in) { c._in = false; c.setStyle({ weight: 2, fillOpacity: .04, dashArray: '6 6' }); } continue; }
     if (f.kind === 'camera') {
       const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, f.lat, f.lon), heading) < CFG.coneDeg;
       const [a, b, c] = CFG.cameraTiers.map(x => x * distScale());
@@ -513,7 +515,7 @@ function evaluate() {
       consider(f, tier, d, `Speed camera ahead · ${fmt(d)}`);
     } else if (ZONES.has(f.kind)) {
       if (!settings[f.kind]) continue;
-      const inside = d < CFG.zoneM;
+      const inside = d < zoneR(f.kind);
       consider(f, inside ? 1 : 0, d, `${f.name} · ${fmt(d)} away`);
       const c = zoneCircles.get(f.id);
       if (c && c._in !== inside) { c._in = inside; c.setStyle({ weight: inside ? 4 : 2, fillOpacity: inside ? .16 : .04, dashArray: inside ? null : '6 6' }); }   // mark the zone you're in
