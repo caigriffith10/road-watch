@@ -1,7 +1,7 @@
-name: Weekly cop-spot bot
+name: Cop-spot, school and map-data bot (every 3 days)
 on:
   schedule:
-    - cron: '0 6 * * 1'   # every Monday 06:00 UTC
+    - cron: '0 6 */3 * *'   # every 3rd day of the month, 06:00 UTC
   workflow_dispatch: {}
 permissions:
   contents: write

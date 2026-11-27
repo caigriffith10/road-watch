@@ -183,6 +183,7 @@ const CFG = {
   overpass: 'https://overpass-api.de/api/interpreter',
   overpassMirrors: ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],   // tried when the main server is overloaded
   hotspotsUrl: 'hotspots.json',   // written weekly by .github/workflows/hotspots.yml (see scripts/find-hotspots.js)
+  osmCheckDays: 3,                // background refresh of map data (police, courthouses, bases, cameras) from OpenStreetMap this often
   hotspotShowKm: 30,              // only draw/alert cop spots within this distance of you
   hotspotMinScore: 5,             // only plot cop spots that matter: median crossovers / pull-offs right next to a speed-limit drop
   hotspotTiers: [600, 250],       // meters: heads-up, warning
@@ -369,6 +370,12 @@ async function loadPlaces() {
     drawFeatures(); setStatus(summary());
   } catch (e) {}
 }
+// Every few days, quietly re-check OpenStreetMap in the background (the baked places.json is also rebuilt on a schedule).
+// Runs from the first position fix, so it also happens while the phone is locked and the radar is idle.
+function maybeBackgroundOsmCheck(lat, lon) {
+  const last = store.get('rw_osm_checked', 0);
+  if (Date.now() - last > CFG.osmCheckDays * 864e5 && !fetching) fetchArea(lat, lon);
+}
 let schoolFeats = [], schoolFetchedAt = 0, schoolFetching = false;
 // Schools + the main roads that pass them -> outline markers and a camera at each end of the zone. Separate request, retried later if it fails.
 async function fetchSchools(bb) {
@@ -401,9 +408,13 @@ async function fetchArea(lat, lon) {
   );out geom;`;
   try {
     const json = await overpassQuery(q, 45000);
-    features = mergeSchools(parseOverpass(json.elements));   // schools arrive separately so a slow query can't block these
+    // A live refresh only covers ~20 km around you: update that area and keep the baked places outside it.
+    const live = parseOverpass(json.elements);
+    const inBox = f => Math.abs(f.lat - lat) < dLat && Math.abs(f.lon - lon) < dLon;
+    features = mergeSchools(features.filter(f => f.kind !== 'school' && !f.school && !inBox(f)).concat(live));   // schools arrive separately so a slow query can't block these
     lastFetch = { lat, lon };
     store.set('rw_cache', { v: 3, lastFetch, features });
+    store.set('rw_osm_checked', Date.now());
     drawFeatures(); drawHotspots();
     setStatus(summary());
     ensureSchools();
@@ -586,7 +597,7 @@ function onPosition(lat, lon, gpsHeading, speedMs) {
   pos = { lat, lon, speed: speedMs, t: now };
   if (!sim) { updateDriving(speedMs); setGpsMode(wantMode()); }
   if (document.visibilityState === 'visible') paintPosition();   // battery: no map/DOM work while the screen is off or the app is backgrounded
-  if (needFetch(lat, lon)) fetchArea(lat, lon);
+  if (needFetch(lat, lon)) fetchArea(lat, lon); else maybeBackgroundOsmCheck(lat, lon);
   if (!isActive()) {
     document.getElementById('banner').className = 'lvl0'; document.getElementById('threat').textContent = 'Standing by';
     setStatus('Turns on automatically when you start driving');
@@ -797,7 +808,7 @@ function goToMe(lat, lon) {
   userLL = [lat, lon];
   me.setLatLng(userLL); if (!map.hasLayer(me)) me.addTo(map);
   if (follow) map.setView(userLL, Math.max(map.getZoom(), 15), { animate: true });
-  if (needFetch(lat, lon)) fetchArea(lat, lon); else ensureSchools();   // markers load around you even before the radar is on
+  if (needFetch(lat, lon)) fetchArea(lat, lon); else { maybeBackgroundOsmCheck(lat, lon); ensureSchools(); }   // markers load around you even before the radar is on
 }
 function setFollow(v) {
   follow = v; recenterBtn.hidden = v;
