@@ -25,7 +25,7 @@ enum RadarCommand {
     static let notification = Notification.Name("rw.radarCommand")
 
     static func send(_ cmd: String) {
-        UserDefaults.standard.set(cmd, forKey: key)
+        UserDefaults.standard.set(cmd, forKey: key)   // already resolved to "on" / "off" by the intent
         RadarHost.ensure()
         flush()
     }
@@ -56,7 +56,6 @@ enum RadarCommand {
             wv.evaluateJavaScript(js) { result, _ in
                 if let state = result as? String, state == "on" || state == "off" {
                     UserDefaults.standard.removeObject(forKey: key)
-                    if cmd != "dismiss" { RadarLive.announce(on: state == "on") }   // visible confirmation even though the app stays closed
                 } else {
                     retry(attempt)
                 }
@@ -92,7 +91,12 @@ struct ToggleRadarIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        RadarCommand.send(action.rawValue)
+        // Resolve toggle -> on/off here so the Live Activity and the web view always agree.
+        let newOn: Bool
+        switch action { case .on: newOn = true; case .off: newOn = false; case .toggle: newOn = !RadarLive.on }
+        // Live Activity first, directly inside perform(): that's the moment iOS allows starting one with the app closed.
+        if #available(iOS 16.2, *) { await RadarLive.show(on: newOn) }
+        RadarCommand.send(newOn ? "on" : "off")
         return .result()
     }
 }

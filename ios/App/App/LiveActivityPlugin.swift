@@ -15,6 +15,7 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "start", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "update", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "radarState", returnType: CAPPluginReturnPromise),
     ]
 
     @available(iOS 16.2, *)
@@ -74,61 +75,69 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func radarState(_ call: CAPPluginCall) {
+        RadarLive.on = call.getBool("on") ?? true
+        call.resolve()
+    }
+
     @objc func end(_ call: CAPPluginCall) {
         guard #available(iOS 16.2, *) else { return call.resolve() }
+        let final: RoadWatchAttributes.ContentState? = call.getString("title") == nil ? nil : state(call)
         Task {
-            RadarLive.endingByUs = true
-            for a in Activity<RoadWatchAttributes>.activities {
-                await a.end(nil, dismissalPolicy: .immediate)
-            }
-            RadarLive.endingByUs = false
+            await RadarLive.endAll(final: final)
             call.resolve()
         }
     }
 }
 
-/// Shared Live Activity helpers: radar on/off confirmation (works with the app closed) and "swipe away = dismiss the warning".
+/// Shared Live Activity helpers: the "Radar ON" / "Radar OFF" activity (started from the NFC / Shortcuts intent, app closed)
+/// and "swipe away = dismiss the warning".
+/// iOS only lets an app start a Live Activity when the user triggered it (app open, or an App Intent like the NFC tap).
+/// So the intent starts it right inside perform(), before anything else. Starting one from a plain background
+/// task (e.g. an alert while you drive) needs an APNs push-to-start, which needs a paid Apple developer account.
 enum RadarLive {
     static var alertActive = false
     static var endingByUs = false
     private static var watched = Set<String>()
+    private static let onKey = "rw_radar_on"
 
-    /// Local notification + short Live Activity saying "Radar ON" / "Radar OFF".
-    static func announce(on: Bool) {
-        let bg = UIApplication.shared.beginBackgroundTask(withName: "rw.announce")
-        let c = UNMutableNotificationContent()
-        c.title = on ? "Radar ON" : "Radar OFF"
-        c.body = on ? "Road Watch is watching for cameras, bases and closures." : "Road Watch has stopped watching."
-        c.sound = .default
-        c.interruptionLevel = .timeSensitive
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "rw.radar.state", content: c, trigger: nil))
-        guard #available(iOS 16.2, *) else { UIApplication.shared.endBackgroundTask(bg); return }
-        Task {
-            await showActivity(on)
-            await MainActor.run { UIApplication.shared.endBackgroundTask(bg) }
-        }
+    /// Last known radar state (JS keeps it current). Radar defaults to on in the native app.
+    static var on: Bool {
+        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: onKey) }
     }
 
     @available(iOS 16.2, *)
-    private static func showActivity(_ on: Bool) async {
+    private static func radarState(_ on: Bool) -> RoadWatchAttributes.ContentState {
+        RoadWatchAttributes.ContentState(title: on ? "Radar ON" : "Radar OFF",
+                                         detail: on ? "Standing by until you drive" : "Not watching",
+                                         tier: 0, kind: on ? "radar" : "radaroff", speedMph: 0)
+    }
+
+    /// Shows the ON / OFF Live Activity. Must be called directly from the intent's perform().
+    @available(iOS 16.2, *)
+    static func show(on newOn: Bool) async {
+        on = newOn
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-        let st = RoadWatchAttributes.ContentState(title: on ? "Radar ON" : "Radar OFF",
-                                                  detail: on ? "Standing by until you drive" : "Not watching",
-                                                  tier: 0, kind: "clear", speedMph: 0)
-        let content = ActivityContent(state: st, staleDate: nil)
-        if on {
-            if let a = Activity<RoadWatchAttributes>.activities.first { await a.update(content); watch(a) }
-            else if let a = try? Activity.request(attributes: RoadWatchAttributes(name: "Road Watch"), content: content, pushType: nil) { watch(a) }
-        } else {
-            try? await Task.sleep(nanoseconds: 800_000_000)   // let the web view's own end() finish first
-            endingByUs = true
-            for a in Activity<RoadWatchAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
-            if let a = try? Activity.request(attributes: RoadWatchAttributes(name: "Road Watch"), content: content, pushType: nil) {
-                try? await Task.sleep(nanoseconds: 5_000_000_000)
-                await a.end(content, dismissalPolicy: .immediate)
-            }
-            endingByUs = false
+        let content = ActivityContent(state: radarState(newOn), staleDate: nil)
+        if let a = Activity<RoadWatchAttributes>.activities.first {
+            watch(a)
+            if newOn { await a.update(content) } else { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(6))) }
+        } else if let a = try? Activity.request(attributes: RoadWatchAttributes(name: "Road Watch"), content: content, pushType: nil) {
+            watch(a)
+            if !newOn { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(6))) }
         }
+    }
+
+    /// Ends every activity. With `final`, the last frame stays up for a few seconds (e.g. "Radar OFF").
+    @available(iOS 16.2, *)
+    static func endAll(final: RoadWatchAttributes.ContentState?) async {
+        endingByUs = true
+        for a in Activity<RoadWatchAttributes>.activities {
+            if let f = final { await a.end(ActivityContent(state: f, staleDate: nil), dismissalPolicy: .after(Date().addingTimeInterval(6))) }
+            else { await a.end(nil, dismissalPolicy: .immediate) }
+        }
+        endingByUs = false
     }
 
     /// Swiping the Live Activity away while a warning is up dismisses that warning too.

@@ -644,7 +644,7 @@ function evaluate() {
   let top = null;
   const consider = (f, tier, d, label) => {
     const prev = fired.get(f.id) || 0;
-    if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d); }
+    if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d, !!f.school); }
     if (tier === 0 && prev && d > (ZONES.has(f.kind) ? zoneR(f.kind) + 300 : 2000)) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
     if (tier && !ZONES.has(f.kind) && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
   };
@@ -660,11 +660,10 @@ function evaluate() {
       continue;
     }
     if (f.kind === 'school') continue;
-    if (f.school && (!settings.school || (!f.confirmed && !settings.estimatedCams) || !(sim || !settings.schoolHoursOnly || schoolHours()))) { if (fired.has(f.id)) consider(f, 0, 9999); continue; }
     const d = dist(pos.lat, pos.lon, f.lat, f.lon);
     if (d > (ZONES.has(f.kind) ? zoneR(f.kind) + 500 : 3000)) { if (fired.has(f.id)) consider(f, 0, d); const c = zoneCircles.get(f.id); if (c && c._in) { c._in = false; c.setStyle({ weight: 2, fillOpacity: .04, dashArray: '6 6' }); } continue; }
     if (f.kind === 'camera') {
-      const ahead = heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, f.lat, f.lon), heading) < CFG.coneDeg;
+      const ahead = f.school || heading == null || pos.speed < 2 || angDiff(bearing(pos.lat, pos.lon, f.lat, f.lon), heading) < CFG.coneDeg;   // school cameras alert from any direction
       const [a, b, c] = CFG.cameraTiers.map(x => x * distScale());
       const tier = !ahead ? 0 : d < c ? 3 : d < b ? 2 : d < a ? 1 : 0;
       consider(f, tier, d, `Speed camera ahead · ${fmt(d)}`);
@@ -756,8 +755,9 @@ function laPush(st, alert) {
     else { laSig = ''; if (!laPush.warned) { laPush.warned = true; setStatus('Live Activity: ' + m); } }   // e.g. turned off in iOS Settings / app not in foreground
   });
 }
-function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive' })); }
-function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end()).catch(() => {}); } }
+function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive', kind: 'radar', speedMph: 0 })); }
+// Ending shows "Radar OFF" on the Live Activity for a few seconds, then iOS removes it.
+function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end({ title: 'Radar OFF', detail: 'Not watching', tier: 0, kind: 'radaroff', speedMph: 0 })).catch(() => {}); } }
 const LN = NATIVE ? Capacitor.Plugins.LocalNotifications : null;
 let noteId = 1;
 // Lock-screen / background alerts. Native uses Capacitor local notifications (foreground presentation is enabled in capacitor.config.json);
@@ -786,8 +786,8 @@ function cancelPendingNotes() {
   if (LN && pendingNotes.length) LN.cancel({ notifications: pendingNotes.map(id => ({ id })) }).catch(() => {});
   pendingNotes = [];
 }
-function notify(title, body, quiet, tier, id) {
-  if (!settings.notif) return;
+function notify(title, body, quiet, tier, id, force) {
+  if (!settings.notif && !force) return;
   const urgent = (tier || 0) >= 2;
   const head = tier >= 3 ? '🚨 ' + title.toUpperCase() + ' 🚨' : urgent ? '⚠️ ' + title : title;
   if (LN) {
@@ -827,15 +827,15 @@ function showCard(title, body, kind, tier, id) {
   c.querySelector('.ok').onclick = () => dismissCard(c, id);
   alertsEl.appendChild(c);
 }
-function alertUser(tier, label, kind, id, d) {
-  if (!KINDS[kind] || !settings[kind]) return;
+function alertUser(tier, label, kind, id, d, always) {
+  if (!KINDS[kind] || (!settings[kind] && !always)) return;   // school cameras (always) ignore the toggles
   const phrase = (settings.phrases[kind] || '').replace('{dist}', fmt(d || 0));
   const title = kind === 'military' ? 'TAKE DOWN RADAR' : ZONES.has(kind) ? 'Entering ' + KINDS[kind] : tier === 3 ? KINDS[kind] + ' NOW' : KINDS[kind] + ' ahead';
-  if (settings.text) showCard(title, label, kind, tier, id);
-  const quiet = !!settings.silent[kind];
+  if (settings.text || always) showCard(title, label, kind, tier, id);
+  const quiet = !always && !!settings.silent[kind];
   cancelPendingNotes();
   lastAlertId = id;
-  notify(title, label, quiet, tier, id);
+  notify(title, label, quiet, tier, id, always);
   if (!quiet) laPush(laStateNow({ title: label.split(' · ')[0], detail: label.split(' · ').slice(1).join(' · '), tier, kind }), { alert: true, alertTitle: title, alertBody: label });
   if (quiet) return;   // silent mode: visual only
   playSound(settings.sounds[kind], tier);
@@ -985,6 +985,7 @@ function setRadar(on) {
   radarBtn.classList.toggle('on', on); radarBtn.setAttribute('aria-checked', on);
   radarBtn.textContent = on ? 'Radar ON' : 'Radar OFF';
   store.set('rw_radar', on);
+  if (LA) Promise.resolve(LA.radarState({ on })).catch(() => {});   // native keeps the state so the NFC action can show ON/OFF instantly
   if (on) { startRadar(); laStart(); setStatus(summary()); } else { laEnd(); stopRadar(); setStatus('Radar off'); document.getElementById('threat').textContent = 'Radar off'; }
 }
 radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));

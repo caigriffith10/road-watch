@@ -8,6 +8,7 @@ struct RoadWatchWidgetBundle: WidgetBundle {
 }
 
 private func tint(_ kind: String, _ tier: Int) -> Color {
+    if kind == "radaroff" { return .gray }
     if tier == 0 { return Color(red: 0.25, green: 0.73, blue: 0.31) }   // all clear green
     switch kind {
     case "camera": return Color(red: 0.94, green: 0.71, blue: 0.16)
@@ -44,32 +45,45 @@ private func symbol(_ kind: String) -> String {
     case "fire": return "flame.fill"
     case "hospital": return "cross.fill"
     case "courthouse": return "building.columns.fill"
+    case "radar": return "dot.radiowaves.left.and.right"
+    case "radaroff": return "power"
     default: return "location.north.fill"
     }
 }
 
+private func showsSpeed(_ kind: String) -> Bool { kind != "radar" && kind != "radaroff" }
+
 struct RoadWatchLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RoadWatchAttributes.self) { context in
-            // Lock Screen / banner presentation
-            HStack(spacing: 12) {
+            // Lock Screen / banner presentation. Everything is inset and shrinks to fit so nothing pokes out of the rounded bubble.
+            HStack(spacing: 10) {
                 Image(systemName: symbol(context.state.kind))
-                    .font(.title)
+                    .font(.title2)
+                    .frame(width: 30)
                     .foregroundColor(tint(context.state.kind, context.state.tier))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(context.state.title).font(.headline).foregroundColor(.white).lineLimit(2)
+                    Text(context.state.title).font(.headline).foregroundColor(.white)
+                        .lineLimit(2).minimumScaleFactor(0.7)
                     if !context.state.detail.isEmpty {
-                        Text(context.state.detail).font(.subheadline).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+                        Text(context.state.detail).font(.footnote).foregroundColor(.white.opacity(0.7))
+                            .lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
-                Spacer()
+                .layoutPriority(1)
+                Spacer(minLength: 4)
                 if context.state.tier > 0 { OKButton() }
-                VStack(spacing: 0) {
-                    Text("\(context.state.speedMph)").font(.title.bold().monospacedDigit()).foregroundColor(.white)
-                    Text("MPH").font(.caption2).foregroundColor(.white.opacity(0.6))
+                if showsSpeed(context.state.kind) {
+                    VStack(spacing: 0) {
+                        Text("\(context.state.speedMph)").font(.title3.bold().monospacedDigit()).foregroundColor(.white)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        Text("MPH").font(.caption2).foregroundColor(.white.opacity(0.6))
+                    }
+                    .frame(minWidth: 38)
                 }
             }
-            .padding(14)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
             .activityBackgroundTint(Color.black.opacity(0.85))
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -78,27 +92,33 @@ struct RoadWatchLiveActivity: Widget {
                     Image(systemName: symbol(context.state.kind))
                         .font(.title2)
                         .foregroundColor(tint(context.state.kind, context.state.tier))
+                        .padding(.leading, 6)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text("\(context.state.speedMph) mph").font(.headline.monospacedDigit())
+                    if showsSpeed(context.state.kind) {
+                        Text("\(context.state.speedMph) mph").font(.headline.monospacedDigit())
+                            .lineLimit(1).minimumScaleFactor(0.7).padding(.trailing, 6)
+                    }
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Text(context.state.title).font(.headline).lineLimit(1)
+                    Text(context.state.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
                         if !context.state.detail.isEmpty {
-                            Text(context.state.detail).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
+                            Text(context.state.detail).font(.subheadline).foregroundColor(.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        Spacer()
+                        Spacer(minLength: 4)
                         if context.state.tier > 0 { OKButton() }
                     }
+                    .padding(.horizontal, 10).padding(.bottom, 6)
                 }
             } compactLeading: {
                 Image(systemName: symbol(context.state.kind))
                     .foregroundColor(tint(context.state.kind, context.state.tier))
             } compactTrailing: {
-                Text(context.state.tier > 0 ? "!" : "\(context.state.speedMph)")
+                Text(context.state.tier > 0 ? "!" : showsSpeed(context.state.kind) ? "\(context.state.speedMph)" : (context.state.kind == "radar" ? "ON" : "OFF"))
                     .font(.caption.bold().monospacedDigit())
                     .foregroundColor(tint(context.state.kind, context.state.tier))
             } minimal: {
