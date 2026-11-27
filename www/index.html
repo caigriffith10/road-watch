@@ -182,6 +182,7 @@ const CFG = {
   overpass: 'https://overpass-api.de/api/interpreter',
   overpassMirrors: ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],   // tried when the main server is overloaded
   hotspotsUrl: 'hotspots.json',   // written weekly by .github/workflows/hotspots.yml (see scripts/find-hotspots.js)
+  hotspotMinScore: 4.5,           // only plot cop spots that matter: steep speed-limit drops (20+ mph) and mapped enforcement
   hotspotTiers: [600, 250],       // meters: heads-up, warning
   driveStartMs: 9,                // ~20 mph: sustained speed above this means "in a car"
   driveFixes: 3,                  // consecutive GPS fixes above driveStartMs to switch on
@@ -286,7 +287,7 @@ function drawFeatures() {
   for (const f of features) {
     if (f.kind === 'school') {
       if (!settings.school) continue;
-      L.circle([f.lat, f.lon], { radius: CFG.schoolM, color: COLORS.school, weight: 2, fill: false, dashArray: '2 6' }).addTo(layer);   // outline only
+      L.circle([f.lat, f.lon], { radius: CFG.schoolM, color: COLORS.school, weight: 3, fillColor: COLORS.school, fillOpacity: .28 }).addTo(layer);   // filled like the military bases
       L.circleMarker([f.lat, f.lon], { radius: 5, color: '#fff', weight: 2, fillColor: COLORS.school, fillOpacity: 1 }).bindTooltip('School zone: ' + f.name).addTo(layer);
       continue;
     }
@@ -316,18 +317,18 @@ function drawHotspots() {
 }
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
-  const c = store.get('rw_hotspots3', null);
+  const c = store.get('rw_hotspots4', null);
   if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
     const res = await fetch(CFG.hotspotsUrl, { cache: 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const json = await res.json();
-    hotspots = (json.items || []).map(h => ({ id: 'h' + h.id, kind: 'hotspot', lat: h.lat, lon: h.lon, name: h.name || 'Likely cop spot', why: h.why || '' }));
+    hotspots = (json.items || []).filter(h => (h.score ?? 99) >= CFG.hotspotMinScore).map(h => ({ id: 'h' + h.id, kind: 'hotspot', lat: h.lat, lon: h.lon, name: h.name || 'Likely cop spot', why: h.why || '' }));
     // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
     const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
     spotsChanged = !c || c.sig !== sig;
-    store.set('rw_hotspots3', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
+    store.set('rw_hotspots4', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
@@ -350,12 +351,10 @@ let schoolFeats = [], schoolFetchedAt = 0, schoolFetching = false;
 async function fetchSchools(bb) {
   if (schoolFetching || Date.now() - schoolFetchedAt < 6 * 60e3) return;
   schoolFetching = true; schoolFetchedAt = Date.now();
-  const q = `[out:json][timeout:90];(node["amenity"="school"](${bb});way["amenity"="school"](${bb}););out geom;
-    (node["amenity"="school"](${bb});way["amenity"="school"](${bb}););
-    way(around:260)["highway"~"^(primary|secondary|tertiary|unclassified)$"];out geom;`;
+  const q = `[out:json][timeout:60];(node["amenity"="school"](${bb});way["amenity"="school"](${bb}););out center;`;
   try {
-    const json = await overpassQuery(q, 95000);
-    schoolFeats = parseOverpass(json.elements);
+    const json = await overpassQuery(q, 60000);
+    schoolFeats = parseOverpass(json.elements.map(e => e.center ? Object.assign({}, e, { geometry: [{ lat: e.center.lat, lon: e.center.lon }] }) : e));
     features = features.filter(f => f.kind !== 'school' && !f.school).concat(schoolFeats);
     store.set('rw_cache', { v: 3, lastFetch, features });
     drawFeatures(); setStatus(summary());
@@ -395,29 +394,23 @@ const ZONE_TAGS = { police: 'police', courthouse: 'courthouse' };
 const KNOWN_CAM_SCHOOLS = [/warner robins high/i, /lake joy (elementary|primary)/i, /northside high/i, /huntington middle/i,
   /matt arthur/i, /perry high/i, /morningside elementary/i, /tucker elementary/i, /houston county high/i, /eagle springs elementary/i];
 const BYRON = [32.653, -83.745];   // Byron's White Road school zone has city cameras
-// Cameras go where a main road enters and leaves the circle around the school (the "beginning and end" of the zone).
+// One camera per school zone: on the nearest main road in front of the school, or at the school itself when roads aren't known.
+function makeSchoolCam(sc, spot) {
+  const road = (spot && spot.road) || sc.road || '';
+  const confirmed = KNOWN_CAM_SCHOOLS.some(rx => rx.test(sc.name)) ||
+    (dist(sc.lat, sc.lon, BYRON[0], BYRON[1]) < 4000 && /^white (road|rd)/i.test(road));
+  return { id: 'sc' + sc.id, kind: 'camera', school: true, confirmed, lat: spot ? spot.lat : sc.lat, lon: spot ? spot.lon : sc.lon,
+    name: 'School zone camera (' + (confirmed ? 'city-confirmed' : 'estimated') + ') at ' + sc.name };
+}
 function buildSchoolCameras(schools, roads) {
-  const out = [], R = CFG.schoolM;
-  for (const sc of schools) {
-    const hits = [];
-    for (const r of roads) {
-      const g = r.geometry;
-      if (Math.min(...g.map(p => dist(sc.lat, sc.lon, p.lat, p.lon))) > 200) continue;   // road has to actually pass the school
-      for (let i = 0; i < g.length - 1; i++) {
-        const d0 = dist(sc.lat, sc.lon, g[i].lat, g[i].lon), d1 = dist(sc.lat, sc.lon, g[i + 1].lat, g[i + 1].lon);
-        if ((d0 - R) * (d1 - R) < 0) {
-          const t = (R - d0) / (d1 - d0);
-          const lat = g[i].lat + (g[i + 1].lat - g[i].lat) * t, lon = g[i].lon + (g[i + 1].lon - g[i].lon) * t;
-          if (!hits.some(h => dist(h.lat, h.lon, lat, lon) < 60)) hits.push({ lat, lon, road: (r.tags && r.tags.name) || '' });
-        }
-      }
+  return schools.map(sc => {
+    let best = null, bd = 250;
+    for (const r of roads) for (const q of r.geometry) {
+      const d = dist(sc.lat, sc.lon, q.lat, q.lon);
+      if (d < bd) { bd = d; best = { lat: q.lat, lon: q.lon, road: (r.tags && r.tags.name) || '' }; }
     }
-    const confirmed = KNOWN_CAM_SCHOOLS.some(rx => rx.test(sc.name)) ||
-      (dist(sc.lat, sc.lon, BYRON[0], BYRON[1]) < 4000 && hits.some(h => /^white (road|rd)/i.test(h.road)));
-    hits.slice(0, 4).forEach((h, i) => out.push({ id: 'sc' + sc.id + '_' + i, kind: 'camera', school: true, confirmed, lat: h.lat, lon: h.lon,
-      name: 'School zone camera (' + (confirmed ? 'city-confirmed' : 'estimated') + ') at ' + sc.name }));
-  }
-  return out;
+    return makeSchoolCam(sc, best);
+  });
 }
 function parseOverpass(els) {
   const out = [], roads = [];
@@ -495,9 +488,33 @@ async function fetchIncidents(lat, lon) {
   } catch (err) { setStatus('Traffic load failed: ' + err.message); }
   finally { incFetching = false; }
 }
-// Fetch (or retry) schools for the area we last downloaded.
+// schools.json: every school plus its camera spot, resolved weekly by scripts/find-schools.js. Instant, works offline, no Overpass needed.
+let schoolsFileLoaded = false;
+async function loadSchools() {
+  try {
+    const c = store.get('rw_schools1', null);
+    let items = c && Date.now() - c.at < 864e5 ? c.items : null;
+    if (!items) {
+      const res = await fetch('schools.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      items = (await res.json()).items || [];
+      store.set('rw_schools1', { at: Date.now(), items });
+    }
+    if (items.length) {
+      schoolFeats = [];
+      for (const it of items) {
+        const sc = { id: 'k' + it.id, kind: 'school', lat: it.lat, lon: it.lon, name: it.name || 'School', road: it.road || '' };
+        schoolFeats.push(sc, makeSchoolCam(sc, it.cam ? { lat: it.cam[0], lon: it.cam[1], road: it.road || '' } : null));
+      }
+      features = features.filter(f => f.kind !== 'school' && !f.school).concat(schoolFeats);
+      drawFeatures(); setStatus(summary());
+    }
+  } catch (e) {}
+  schoolsFileLoaded = true;
+}
+// Fetch (or retry) schools for the area we last downloaded, only if schools.json had none.
 function ensureSchools() {
-  if (!lastFetch) return;
+  if (!lastFetch || !schoolsFileLoaded) return;
   const dLat = CFG.fetchRadiusKm / 111, dLon = dLat / Math.cos(rad(lastFetch.lat));
   if (!schoolFeats.some(f => f.kind === 'school')) fetchSchools([lastFetch.lat - dLat, lastFetch.lon - dLon, lastFetch.lat + dLat, lastFetch.lon + dLon].map(n => n.toFixed(4)).join(','));
 }
@@ -874,6 +891,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadHotspots();
+  loadSchools();
   // Google-Maps style: open centered on you, following; panning away shows the recenter button.
   setFollow(true);
   if (NATIVE && store.get('rw_radar', true)) setRadar(true);   // native: on by default, idle until it detects driving

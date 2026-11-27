@@ -12,7 +12,8 @@ const REGIONS = [
   // [south, west, north, east]  default: ~50 km around central Georgia (the app's default map view)
   [32.15, -84.05, 33.05, -83.15],
 ];
-const MAX = 400;
+const MAX = 40;
+const MIN_SCORE = 4.5;   // only spots that matter: steep (20+ mph) speed-limit drops and mapped enforcement
 const OVERPASS = 'https://overpass-api.de/api/interpreter';
 
 const mph = v => {
@@ -84,7 +85,7 @@ function merge(spots) {
     const dup = out.find(o => Math.hypot((o.lat - s.lat) * 111000, (o.lon - s.lon) * 111000 * Math.cos(s.lat * Math.PI / 180)) < 250);
     if (dup) dup.score += 0.5; else out.push({ ...s });
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, MAX);
+  return out.filter(s => s.score >= MIN_SCORE).sort((a, b) => b.score - a.score).slice(0, MAX);
 }
 
 (async () => {
