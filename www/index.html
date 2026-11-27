@@ -182,7 +182,8 @@ const CFG = {
   overpass: 'https://overpass-api.de/api/interpreter',
   overpassMirrors: ['https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'],   // tried when the main server is overloaded
   hotspotsUrl: 'hotspots.json',   // written weekly by .github/workflows/hotspots.yml (see scripts/find-hotspots.js)
-  hotspotMinScore: 4.5,           // only plot cop spots that matter: steep speed-limit drops (20+ mph) and mapped enforcement
+  hotspotShowKm: 30,              // only draw/alert cop spots within this distance of you
+  hotspotMinScore: 5,             // only plot cop spots that matter: median crossovers / pull-offs right next to a speed-limit drop
   hotspotTiers: [600, 250],       // meters: heads-up, warning
   driveStartMs: 9,                // ~20 mph: sustained speed above this means "in a car"
   driveFixes: 3,                  // consecutive GPS fixes above driveStartMs to switch on
@@ -288,7 +289,7 @@ function drawFeatures() {
     if (f.kind === 'school') {
       if (!settings.school) continue;
       L.circle([f.lat, f.lon], { radius: CFG.schoolM, color: COLORS.school, weight: 3, fillColor: COLORS.school, fillOpacity: .28 }).addTo(layer);   // filled like the military bases
-      L.circleMarker([f.lat, f.lon], { radius: 5, color: '#fff', weight: 2, fillColor: COLORS.school, fillOpacity: 1 }).bindTooltip('School zone: ' + f.name).addTo(layer);
+      L.circleMarker([f.lat, f.lon], { radius: 5, color: '#fff', weight: 2, fillColor: COLORS.school, fillOpacity: 1 }).bindTooltip('School zone: ' + f.name + (f.unverified ? ' (unverified)' : '')).addTo(layer);
       continue;
     }
     if (f.school && !settings.school) continue;
@@ -309,7 +310,9 @@ function drawFeatures() {
 function drawHotspots() {
   spotLayer.clearLayers();
   if (!settings.hotspot) return;
+  const c = pos ? [pos.lat, pos.lon] : userLL || [map.getCenter().lat, map.getCenter().lng];
   for (const h of hotspots) {
+    if (dist(c[0], c[1], h.lat, h.lon) > CFG.hotspotShowKm * 1000) continue;   // keep the map to spots around you
     L.circle([h.lat, h.lon], { radius: 120, color: COLORS.hotspot, weight: 2, fillColor: COLORS.hotspot, fillOpacity: .2 }).addTo(spotLayer);
     L.circleMarker([h.lat, h.lon], { radius: 7, color: '#fff', weight: 2, fillColor: COLORS.hotspot, fillOpacity: 1 })
       .bindTooltip(h.name + (h.why ? ' - ' + h.why : '')).addTo(spotLayer);
@@ -317,7 +320,7 @@ function drawHotspots() {
 }
 // Weekly bot output. Cached so it works offline; refetched at most once a day.
 async function loadHotspots() {
-  const c = store.get('rw_hotspots4', null);
+  const c = store.get('rw_hotspots5', null);
   if (c) { hotspots = c.items; spotsChanged = !!c.changed; drawHotspots(); }
   if (c && Date.now() - c.at < 864e5) return;
   try {
@@ -328,7 +331,7 @@ async function loadHotspots() {
     // The cop-spot count only shows at the top when the weekly list actually changed (or this is the first load).
     const sig = hotspots.map(h => h.id + ':' + h.lat + ',' + h.lon).join('|');
     spotsChanged = !c || c.sig !== sig;
-    store.set('rw_hotspots4', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
+    store.set('rw_hotspots5', { at: Date.now(), items: hotspots, sig, changed: spotsChanged });
     drawHotspots(); setStatus(summary());
   } catch {}
 }
@@ -381,7 +384,7 @@ async function fetchArea(lat, lon) {
     features = parseOverpass(json.elements).concat(schoolFeats);   // schools arrive separately so a slow query can't block these
     lastFetch = { lat, lon };
     store.set('rw_cache', { v: 3, lastFetch, features });
-    drawFeatures();
+    drawFeatures(); drawHotspots();
     setStatus(summary());
     ensureSchools();
   } catch (err) {
@@ -391,6 +394,7 @@ async function fetchArea(lat, lon) {
 const ZONE_TAGS = { police: 'police', courthouse: 'courthouse' };
 // Official school-zone speed camera programs found in public city / county / news sources (Warner Robins, Perry, Houston County, Byron).
 // Schools matching these get cameras labeled "city-confirmed"; every other school's cameras are estimated.
+const NOT_POLICE = /probation|parole|records|animal|crime stoppers|evidence/i;   // OSM mislabels these as police
 const KNOWN_CAM_SCHOOLS = [/warner robins high/i, /lake joy (elementary|primary)/i, /northside high/i, /huntington middle/i,
   /matt arthur/i, /perry high/i, /morningside elementary/i, /tucker elementary/i, /houston county high/i, /eagle springs elementary/i];
 const BYRON = [32.653, -83.745];   // Byron's White Road school zone has city cameras
@@ -398,7 +402,7 @@ const BYRON = [32.653, -83.745];   // Byron's White Road school zone has city ca
 function makeSchoolCam(sc, spot) {
   const road = (spot && spot.road) || sc.road || '';
   const confirmed = KNOWN_CAM_SCHOOLS.some(rx => rx.test(sc.name)) ||
-    (dist(sc.lat, sc.lon, BYRON[0], BYRON[1]) < 4000 && /^white (road|rd)/i.test(road));
+    (dist(sc.lat, sc.lon, BYRON[0], BYRON[1]) < 4000 && /white (road|rd)/i.test(road));
   return { id: 'sc' + sc.id, kind: 'camera', school: true, confirmed, lat: spot ? spot.lat : sc.lat, lon: spot ? spot.lon : sc.lon,
     name: 'School zone camera (' + (confirmed ? 'city-confirmed' : 'estimated') + ') at ' + sc.name };
 }
@@ -426,7 +430,7 @@ function parseOverpass(els) {
     if (e.type === 'node' && t.highway === 'speed_camera') {
       out.push({ id: 'n' + e.id, kind: 'camera', lat: e.lat, lon: e.lon,
         name: name || ('Speed camera' + (t.maxspeed ? ' · ' + t.maxspeed : '')) });
-    } else if (ZONE_TAGS[t.amenity]) {
+    } else if (ZONE_TAGS[t.amenity] && !(t.amenity === 'police' && /probation|parole|records|animal|crime stoppers|evidence/i.test(name))) {
       const c = e.type === 'node' ? [e.lat, e.lon] : centroid(e.geometry || []);
       const k = ZONE_TAGS[t.amenity];
       if (c) out.push({ id: e.type[0] + e.id, kind: k, lat: c[0], lon: c[1], name: name || { police: 'Police station', courthouse: 'Courthouse' }[k] });
@@ -503,7 +507,7 @@ async function loadSchools() {
     if (items.length) {
       schoolFeats = [];
       for (const it of items) {
-        const sc = { id: 'k' + it.id, kind: 'school', lat: it.lat, lon: it.lon, name: it.name || 'School', road: it.road || '' };
+        const sc = { id: 'k' + it.id, kind: 'school', lat: it.lat, lon: it.lon, name: it.name || 'School', road: it.road || '', unverified: !!it.unverified };
         schoolFeats.push(sc, makeSchoolCam(sc, it.cam ? { lat: it.cam[0], lon: it.cam[1], road: it.road || '' } : null));
       }
       features = features.filter(f => f.kind !== 'school' && !f.school).concat(schoolFeats);
@@ -520,7 +524,7 @@ function ensureSchools() {
 }
 function summary() {
   const n = k => features.filter(f => f.kind === k).length;
-  return `${n('camera')} cameras · ${n('military')} military · ${n('police')} police · ${spotsChanged ? hotspots.length + ' cop spots · ' : ''}${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
+  return `${features.filter(f => f.kind === 'camera' && !f.school).length} cameras · ${n('school')} school zones · ${n('military')} military · ${n('police')} police · ${spotsChanged ? hotspots.length + ' cop spots · ' : ''}${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
 }
 
 // ---------- Position handling ----------
@@ -887,7 +891,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
 // Open straight to the map with cached data; resume radar if it was on (native only: browsers need a tap for audio/GPS).
 {
   const cache = store.get('rw_cache', null);
-  if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital'); schoolFeats = features.filter(f => f.kind === 'school' || f.school); lastFetch = cache.v === 3 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
+  if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital' && !(f.kind === 'police' && /probation|parole|records|animal|crime stoppers|evidence/i.test(f.name))); schoolFeats = features.filter(f => f.kind === 'school' || f.school); lastFetch = cache.v === 3 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
   loadHotspots();

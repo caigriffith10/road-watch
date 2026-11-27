@@ -1,58 +1,96 @@
 // Weekly school-zone bot. Run by .github/workflows/hotspots.yml, writes schools.json.
-// For every school in the region it records where the school is and the spot on the nearest main road in front of it,
-// which is where the app puts the one speed camera for that school zone. Resolved here, ahead of time, so the app
-// doesn't depend on a live Overpass query (the public servers are often overloaded).
-// Edit REGIONS (or set BBOX="south,west,north,east").
+//
+// Real schools come from Nominatim (OpenStreetMap's search service) in small tiles; each school's camera spot is the point on
+// the street in front of it, snapped with OSRM's "nearest" (also OSM data). Both are separate from the overloaded Overpass servers.
+// Politeness: Nominatim allows ~1 request/second with an identifying User-Agent, so this sleeps between calls.
+// Edit REGION (or set BBOX="south,west,north,east").
 const fs = require('fs');
 
-const REGIONS = [
-  [32.15, -84.05, 33.05, -83.15],   // ~50 km around central Georgia (the app's default map view)
-];
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-
-async function overpass(q) {
-  for (let attempt = 0; attempt < 12; attempt++) {
-    try {
-      const res = await fetch(OVERPASS[attempt % OVERPASS.length], { method: 'POST', body: 'data=' + encodeURIComponent(q),
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'road-watch-hotspot-bot/1.0', 'Accept': '*/*' },
-        signal: AbortSignal.timeout(120000) });
-      if (res.ok) return (await res.json()).elements;
-    } catch {}
-    await new Promise(r => setTimeout(r, Math.min(60000, 8000 * (attempt + 1))));
-  }
-  throw new Error('Overpass failed');
-}
+const REGION = [32.42, -83.85, 32.82, -83.35];   // Warner Robins / Centerville / Bonaire / Byron / Perry
+const TILE = 0.05;                               // degrees (~5.5 km) so no tile hits Nominatim's 50-result cap
+const UA = { 'User-Agent': 'road-watch-hotspot-bot/1.0 (personal project)' };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mDist = (aLat, aLon, bLat, bLon) => Math.hypot((aLat - bLat) * 111000, (aLon - bLon) * 111000 * Math.cos(aLat * Math.PI / 180));
 
-async function tile([s, w, n, e]) {
-  const bb = `${s},${w},${n},${e}`;
-  const schools = (await overpass(`[out:json][timeout:90];(node["amenity"="school"](${bb});way["amenity"="school"](${bb}););out center;`))
-    .map(el => ({ id: el.type[0] + el.id, name: (el.tags && el.tags.name) || 'School', lat: el.lat ?? el.center?.lat, lon: el.lon ?? el.center?.lon }))
-    .filter(x => x.lat != null);
-  if (!schools.length) return [];
-  const roads = await overpass(`[out:json][timeout:120];way["highway"~"^(primary|secondary|tertiary|unclassified)$"](${bb});out geom;`);
-  const pts = roads.filter(r => r.geometry).flatMap(r => r.geometry.map(g => ({ lat: g.lat, lon: g.lon, road: (r.tags && (r.tags.name || r.tags.ref)) || '' })));
-  return schools.map(sc => {
-    let best = null, bd = 250;
-    for (const p of pts) {
-      if (Math.abs(p.lat - sc.lat) > 0.003 || Math.abs(p.lon - sc.lon) > 0.004) continue;
-      const d = mDist(sc.lat, sc.lon, p.lat, p.lon);
-      if (d < bd) { bd = d; best = p; }
+async function getJson(url, tries = 4) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) });
+      if (r.ok) return await r.json();
+    } catch {}
+    await sleep(3000 * (i + 1));
+  }
+  return null;
+}
+
+// Closest point on a polyline (GeoJSON [lon,lat] coordinates) to a lat/lon, using a local flat projection.
+function nearestOnLine(coords, lat, lon) {
+  const kx = Math.cos(lat * Math.PI / 180) * 111000, ky = 111000;
+  let best = null;
+  for (let i = 0; i < coords.length - 1; i++) {
+    const x1 = (coords[i][0] - lon) * kx, y1 = (coords[i][1] - lat) * ky, x2 = (coords[i + 1][0] - lon) * kx, y2 = (coords[i + 1][1] - lat) * ky;
+    const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / L)) : 0;
+    const px = x1 + t * dx, py = y1 + t * dy, d = Math.hypot(px, py);
+    if (!best || d < best.d) best = { d, lat: lat + py / ky, lon: lon + px / kx };
+  }
+  return best;
+}
+// The camera goes on the street named in the school's address, at the point nearest the school (its frontage).
+// If the address has no street, fall back to the nearest named street OSRM can snap to.
+async function frontage(sc) {
+  if (sc.addrRoad) {
+    const pad = 0.02, vb = `${(sc.lon - pad).toFixed(5)},${(sc.lat + pad).toFixed(5)},${(sc.lon + pad).toFixed(5)},${(sc.lat - pad).toFixed(5)}`;
+    const j = await getJson(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(sc.addrRoad)}&viewbox=${vb}&bounded=1&limit=15&format=jsonv2&polygon_geojson=1`);
+    await sleep(1100);
+    let best = null;
+    for (const x of j || []) {
+      if (x.category !== 'highway' || !x.geojson) continue;
+      const lines = x.geojson.type === 'LineString' ? [x.geojson.coordinates] : x.geojson.type === 'MultiLineString' ? x.geojson.coordinates : [];
+      for (const c of lines) { const n = nearestOnLine(c, sc.lat, sc.lon); if (n && (!best || n.d < best.d)) best = { ...n, road: sc.addrRoad }; }
     }
-    return { ...sc, cam: best ? [+best.lat.toFixed(5), +best.lon.toFixed(5)] : null, road: best ? best.road : '' };
-  });
+    if (best && best.d <= 600) return best;
+  }
+  const j = await getJson(`https://router.project-osrm.org/nearest/v1/driving/${sc.lon},${sc.lat}?number=20`);
+  await sleep(600);
+  const wp = ((j && j.waypoints) || []).filter(p => p.distance <= 400);
+  const c = wp.find(p => p.name) || wp[0];   // a named street if there is one, otherwise the closest road (campus entrance)
+  return c ? { lat: c.location[1], lon: c.location[0], road: c.name || sc.addrRoad || '' } : null;
 }
 
 (async () => {
-  const regions = process.env.BBOX ? [process.env.BBOX.split(',').map(Number)] : REGIONS;
-  const out = new Map();
-  for (const [s, w, n, e] of regions) {
-    const dy = (n - s) / 3, dx = (e - w) / 3;   // 3x3 tiles keep each Overpass request small
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
-      for (const sc of await tile([s + dy * i, w + dx * j, s + dy * (i + 1), w + dx * (j + 1)])) out.set(sc.id, sc);
+  const [s, w, n, e] = process.env.BBOX ? process.env.BBOX.split(',').map(Number) : REGION;
+  const found = new Map();
+  if (process.env.RESNAP) for (const it of JSON.parse(fs.readFileSync('schools.json', 'utf8')).items) found.set('r' + it.id, { id: 'r' + it.id, name: it.name === 'School' ? '' : it.name, lat: it.lat, lon: it.lon, addrRoad: it.road || '' });
+  else for (let la = s; la < n; la += TILE) for (let lo = w; lo < e; lo += TILE) {
+    const vb = `${lo.toFixed(4)},${(la + TILE).toFixed(4)},${(lo + TILE).toFixed(4)},${la.toFixed(4)}`;   // west,north,east,south
+    const j = await getJson(`https://nominatim.openstreetmap.org/search?q=school&viewbox=${vb}&bounded=1&limit=50&format=jsonv2&addressdetails=1&extratags=1`);
+    await sleep(1100);
+    for (const x of j || []) {
+      if (x.category !== 'amenity' || x.type !== 'school') continue;
+      found.set(x.osm_type[0] + x.osm_id, { id: x.osm_type[0] + x.osm_id, name: x.name || '', lat: +x.lat, lon: +x.lon, addrRoad: (x.address && x.address.road) || '', extra: x.extratags || {} });
     }
   }
-  const items = [...out.values()].map((x, i) => ({ id: i + 1, name: x.name, lat: +x.lat.toFixed(5), lon: +x.lon.toFixed(5), cam: x.cam, road: x.road }));
-  fs.writeFileSync('schools.json', JSON.stringify({ generated: new Date().toISOString(), items }, null, 1));
-  console.log('wrote', items.length, 'schools');
+  // Unnamed duplicates (parking lots, sub-areas tagged as school) within 200 m of a named school are dropped.
+  const all = [...found.values()];
+  const named = all.filter(x => x.name);
+  const REAL = /elementary|primary|middle|high school|junior high|academy|school of|career|technical|prep|charter|montessori|christian|baptist|catholic|saint|st\./i;
+  const score = x => (x.extra.website || x.extra['contact:website'] ? 1 : 0) + (x.extra.phone || x.extra['contact:phone'] ? 1 : 0) + (x.extra.operator ? 1 : 0) +
+    (x.extra['isced:level'] ? 1 : 0) + (x.extra.wikidata || x.extra.wikipedia ? 2 : 0) + (x.extra['addr:housenumber'] ? 1 : 0) + (REAL.test(x.name) ? 1 : 0);
+  for (const x of all) x.conf = score(x);
+  let schools = all.filter(x => x.name || !named.some(o => mDist(o.lat, o.lon, x.lat, x.lon) < 200));
+  // Same school mapped twice (two polygons on one campus): keep the better-tagged copy.
+  schools = schools.sort((a, b) => b.conf - a.conf).filter((x, i, arr) => !arr.slice(0, i).some(o => o.name && o.name === x.name && mDist(o.lat, o.lon, x.lat, x.lon) < 500));
+  // A junk "Elem School" style duplicate right next to a properly named school.
+  schools = schools.filter(x => !(x.name && x.name.length < 12 && schools.some(o => o !== x && o.name && o.name !== x.name && mDist(o.lat, o.lon, x.lat, x.lon) < 60)));
+  const items = [];
+  for (const sc of schools) {
+    const pick = await frontage(sc);
+    items.push({ id: items.length + 1, name: sc.name || 'School', lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5),
+      cam: pick ? [+pick.lat.toFixed(5), +pick.lon.toFixed(5)] : null, road: pick ? pick.road : (sc.addrRoad || ''), osm: sc.id, conf: sc.conf ?? null,
+      tags: sc.extra ? Object.fromEntries(Object.entries(sc.extra).filter(([k]) => /website|phone|operator|isced|wikidata|wikipedia|start_date|old_name|opening|school/.test(k))) : undefined });
+    process.stdout.write(items.length + '/' + schools.length + ' ');
+  }
+  const clean = require('./schools-filter').finalize(items);
+  fs.writeFileSync('schools.json', JSON.stringify({ generated: new Date().toISOString(), source: 'OpenStreetMap via Nominatim + OSRM', items: clean }, null, 1));
+  console.log('\nwrote', items.length, 'schools,', items.filter(i => !i.cam).length, 'without a road match');
 })().catch(e => { console.error(e); process.exit(1); });

@@ -1,214 +1,158 @@
 {
- "generated": "2026-11-27T16:50:08.559Z",
- "note": "Steepest speed-limit drops (20+ mph) inferred from OpenStreetMap, not live police positions.",
+ "generated": "2026-11-27T18:12:41.696Z",
+ "note": "Inferred from OpenStreetMap pull-offs beside fast roads, not live police positions.",
  "items": [
   {
    "id": 1,
-   "lat": 32.89902,
-   "lon": -83.30283,
-   "name": "Speed limit drop · Gordon-McIntyre Road",
-   "why": "55 to 30 mph",
-   "score": 5.5
+   "lat": 32.54804,
+   "lon": -83.69187,
+   "name": "Median crossover · Lake Joy Road",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
+   "score": 6
   },
   {
    "id": 2,
-   "lat": 32.92413,
-   "lon": -83.71124,
-   "name": "Speed limit drop · Riverside Drive",
-   "why": "45 to 25 mph",
-   "score": 5.5
+   "lat": 32.83716,
+   "lon": -83.62668,
+   "name": "Median crossover · Martin Luther King Junior Boulevard",
+   "why": "median crossover on a divided road, limit drops 45 to 25 mph nearby",
+   "score": 6
   },
   {
    "id": 3,
-   "lat": 32.63138,
-   "lon": -83.70905,
-   "name": "Speed limit drop · US 41;GA 11",
-   "why": "45 to 25 mph",
+   "lat": 32.55033,
+   "lon": -83.69066,
+   "name": "Median crossover · GA 96",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
    "score": 5.5
   },
   {
    "id": 4,
-   "lat": 32.81385,
-   "lon": -83.64624,
-   "name": "Speed limit drop · 2nd Street",
-   "why": "45 to 25 mph",
-   "score": 5
+   "lat": 33.02436,
+   "lon": -83.74433,
+   "name": "Median crossover · US 23;GA 87",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5.5
   },
   {
    "id": 5,
-   "lat": 32.4371,
-   "lon": -83.75913,
-   "name": "Speed limit drop · Ag Village Boulevard",
-   "why": "45 to 25 mph",
+   "lat": 32.44655,
+   "lon": -83.7526,
+   "name": "Median crossover · US 41;GA 7",
+   "why": "median crossover on a divided road, limit drops 50 to 40 mph nearby",
    "score": 5
   },
   {
    "id": 6,
-   "lat": 33.03584,
-   "lon": -83.15555,
-   "name": "Speed limit drop · Stembridge Road",
-   "why": "65 to 45 mph",
+   "lat": 32.5814,
+   "lon": -83.70499,
+   "name": "Median crossover · Richard B. Russell Parkway",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
    "score": 5
   },
   {
    "id": 7,
-   "lat": 32.55201,
-   "lon": -83.6044,
-   "name": "Speed limit drop · Old Perry Road",
-   "why": "45 to 25 mph",
+   "lat": 32.58006,
+   "lon": -83.66123,
+   "name": "Median crossover · South Houston Lake Road",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
    "score": 5
   },
   {
    "id": 8,
-   "lat": 32.43015,
-   "lon": -83.73653,
-   "name": "Speed limit drop · South Perry Parkway",
-   "why": "55 to 35 mph",
+   "lat": 32.59367,
+   "lon": -83.6598,
+   "name": "Median crossover · South Houston Lake Road",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
    "score": 5
   },
   {
    "id": 9,
-   "lat": 32.65344,
-   "lon": -83.61274,
-   "name": "Speed limit drop · Hawkinsville Road",
-   "why": "55 to 35 mph",
-   "score": 4.5
+   "lat": 32.45791,
+   "lon": -83.69365,
+   "name": "Median crossover · Main Street",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5
   },
   {
    "id": 10,
-   "lat": 32.99862,
-   "lon": -83.5555,
-   "name": "Speed limit drop · Randolph Street",
-   "why": "55 to 20 mph",
-   "score": 4.5
+   "lat": 32.47303,
+   "lon": -83.74532,
+   "name": "Median crossover · I 75",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
+   "score": 5
   },
   {
    "id": 11,
-   "lat": 32.55798,
-   "lon": -83.90072,
-   "name": "Speed limit drop · Valley View Drive",
-   "why": "45 to 25 mph",
-   "score": 4.5
+   "lat": 32.47012,
+   "lon": -83.7428,
+   "name": "Median crossover · I 75",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
+   "score": 5
   },
   {
    "id": 12,
-   "lat": 32.89675,
-   "lon": -83.32609,
-   "name": "Speed limit drop · Kennington Road",
-   "why": "65 to 35 mph",
-   "score": 4.5
+   "lat": 32.43028,
+   "lon": -83.72474,
+   "name": "Median crossover · Larry Walker Parkway",
+   "why": "median crossover on a divided road, limit drops 65 to 55 mph nearby",
+   "score": 5
   },
   {
    "id": 13,
-   "lat": 32.84052,
-   "lon": -83.62575,
-   "name": "Speed limit drop · 2nd Street",
-   "why": "45 to 25 mph",
-   "score": 4.5
+   "lat": 32.17107,
+   "lon": -83.15778,
+   "name": "Median crossover · McRae Highway",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5
   },
   {
    "id": 14,
-   "lat": 32.28207,
-   "lon": -83.4517,
-   "name": "Speed limit drop · US 341;GA 27",
-   "why": "55 to 35 mph",
-   "score": 4.5
+   "lat": 32.8359,
+   "lon": -83.62293,
+   "name": "Median crossover · Martin Luther King Junior Boulevard",
+   "why": "median crossover on a divided road, limit drops 45 to 25 mph nearby",
+   "score": 5
   },
   {
    "id": 15,
-   "lat": 32.50618,
-   "lon": -83.65236,
-   "name": "Speed limit drop · Wingfield Way",
-   "why": "55 to 25 mph",
-   "score": 4.5
+   "lat": 32.61405,
+   "lon": -83.71514,
+   "name": "Median crossover · US 41;GA 11",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5
   },
   {
    "id": 16,
-   "lat": 32.58139,
-   "lon": -83.7005,
-   "name": "Speed limit drop · Tharpe Road",
-   "why": "55 to 35 mph",
-   "score": 4.5
+   "lat": 32.84945,
+   "lon": -83.62365,
+   "name": "Median crossover · 2nd Street",
+   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
+   "score": 5
   },
   {
    "id": 17,
-   "lat": 33.0159,
-   "lon": -83.19372,
-   "name": "Speed limit drop · Fall Line Freeway",
-   "why": "65 to 45 mph",
-   "score": 4.5
+   "lat": 32.99118,
+   "lon": -83.56557,
+   "name": "Median crossover · Gray Bypass",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5
   },
   {
    "id": 18,
-   "lat": 32.55443,
-   "lon": -83.65206,
-   "name": "Speed limit drop · GA 96",
-   "why": "55 to 30 mph",
-   "score": 4.5
+   "lat": 33.01273,
+   "lon": -83.22547,
+   "name": "Median crossover · Irwinton Road",
+   "why": "median crossover on a divided road, limit drops 65 to 55 mph nearby",
+   "score": 5
   },
   {
    "id": 19,
-   "lat": 32.43482,
-   "lon": -83.76114,
-   "name": "Speed limit drop · US 41;GA 7",
-   "why": "45 to 25 mph",
-   "score": 4.5
-  },
-  {
-   "id": 20,
-   "lat": 32.58629,
-   "lon": -83.73883,
-   "name": "Speed limit drop · Richard B. Russell Parkway",
-   "why": "55 to 30 mph",
-   "score": 4.5
-  },
-  {
-   "id": 21,
-   "lat": 32.54652,
-   "lon": -83.70052,
-   "name": "Speed limit drop · GA 96",
-   "why": "55 to 30 mph",
-   "score": 4.5
-  },
-  {
-   "id": 22,
-   "lat": 32.56006,
-   "lon": -83.71971,
-   "name": "Speed limit drop · US 41;GA 11",
-   "why": "55 to 25 mph",
-   "score": 4.5
-  },
-  {
-   "id": 23,
-   "lat": 32.29337,
-   "lon": -84.00523,
-   "name": "Speed limit drop · GA 26",
-   "why": "55 to 35 mph",
-   "score": 4.5
-  },
-  {
-   "id": 24,
-   "lat": 32.65945,
-   "lon": -83.70661,
-   "name": "Speed limit drop · Frankfort Lane",
-   "why": "45 to 25 mph",
-   "score": 4.5
-  },
-  {
-   "id": 25,
-   "lat": 32.71334,
-   "lon": -84.01833,
-   "name": "Speed limit drop · Seagler Road",
-   "why": "45 to 30 mph",
-   "score": 4.5
-  },
-  {
-   "id": 26,
-   "lat": 32.54795,
-   "lon": -83.69081,
-   "name": "Speed limit drop · Cohen Walker Drive",
-   "why": "45 to 30 mph",
-   "score": 4.5
+   "lat": 32.80655,
+   "lon": -83.18101,
+   "name": "Median crossover · US 441;GA 29",
+   "why": "median crossover on a divided road, limit drops 55 to 45 mph nearby",
+   "score": 5
   }
  ]
 }
