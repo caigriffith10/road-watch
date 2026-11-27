@@ -116,18 +116,28 @@ enum RadarLive {
                                          tier: 0, kind: on ? "radar" : "radaroff", speedMph: 0)
     }
 
-    /// Shows the ON / OFF Live Activity. Must be called directly from the intent's perform().
+    /// Shows the ON / OFF Live Activity with the alert sound + vibration (like Duolingo's streak activity).
+    /// Must be called directly from the intent's perform().
     @available(iOS 16.2, *)
     static func show(on newOn: Bool) async {
         on = newOn
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let content = ActivityContent(state: radarState(newOn), staleDate: nil)
-        if let a = Activity<RoadWatchAttributes>.activities.first {
-            watch(a)
-            if newOn { await a.update(content) } else { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(6))) }
-        } else if let a = try? Activity.request(attributes: RoadWatchAttributes(name: "Road Watch"), content: content, pushType: nil) {
-            watch(a)
-            if !newOn { await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(6))) }
+        let alert = AlertConfiguration(
+            title: LocalizedStringResource(stringLiteral: newOn ? "Radar ON" : "Radar OFF"),
+            body: LocalizedStringResource(stringLiteral: newOn ? "Road Watch is watching the road." : "Road Watch stopped watching."),
+            sound: .default)   // an alert update is what makes the phone chime + vibrate and expands the Dynamic Island
+        var activity = Activity<RoadWatchAttributes>.activities.first
+        if activity == nil {
+            activity = try? Activity.request(attributes: RoadWatchAttributes(name: "Road Watch"), content: content, pushType: nil)
+        }
+        guard let a = activity else { return }
+        watch(a)
+        await a.update(content, alertConfiguration: alert)
+        if !newOn {
+            endingByUs = true
+            await a.end(content, dismissalPolicy: .after(Date().addingTimeInterval(6)))
+            endingByUs = false
         }
     }
 
