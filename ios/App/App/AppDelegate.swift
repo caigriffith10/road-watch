@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import CoreLocation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -8,8 +9,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         RadarCommand.observe()   // Shortcuts / Live Activity commands, also when the app is launched in the background
+        // If iOS ever kills the app while the radar is on, a "significant location change" (~300-500 m of movement) relaunches it
+        // in the background; the web view loads, resumes the radar and keeps updating the Live Activity (which outlives the app).
+        // Not possible after you swipe the app away in the app switcher: iOS never relaunches a force-quit app.
+        if UserDefaults.standard.object(forKey: "rw_radar_on") as? Bool ?? true {
+            AppWake.mgr.startMonitoringSignificantLocationChanges()
+        }
+        if launchOptions?[.location] != nil { RadarHost.ensure() }
         return true
     }
+
 
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.

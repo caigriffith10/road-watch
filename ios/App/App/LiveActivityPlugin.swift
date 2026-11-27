@@ -2,6 +2,7 @@ import Capacitor
 import ActivityKit
 import UserNotifications
 import UIKit
+import CoreLocation
 
 // JS: Capacitor.registerPlugin('LiveActivity').start({ title, detail, tier, kind, speedMph })
 //     .update({ ...same, alert: true, alertTitle, alertBody }) and .end()
@@ -77,6 +78,7 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func radarState(_ call: CAPPluginCall) {
         RadarLive.on = call.getBool("on") ?? true
+        if RadarLive.on { AppWake.mgr.startMonitoringSignificantLocationChanges() } else { AppWake.mgr.stopMonitoringSignificantLocationChanges() }
         call.resolve()
     }
 
@@ -161,3 +163,5 @@ enum RadarLive {
         }
     }
 }
+
+enum AppWake { static let mgr = CLLocationManager() }
