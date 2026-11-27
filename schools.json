@@ -1,428 +1,815 @@
 {
- "generated": "2026-11-27T18:26:50.174Z",
- "source": "OpenStreetMap via Nominatim + OSRM",
+ "generated": "2026-11-27T18:42:35.462Z",
  "items": [
   {
-   "name": "Cirrus Charter Academy",
-   "lat": 32.824767,
-   "lon": -83.662005,
+   "id": 1,
+   "name": "Vance School",
+   "lat": 32.19933,
+   "lon": -83.90212,
    "cam": [
-    32.82584,
-    -83.66271
+    32.19996,
+    -83.90209
    ],
-   "road": "Pio Nono Ave",
-   "source": "nces-only",
-   "id": 1
+   "road": ""
   },
   {
    "id": 2,
-   "name": "Georgia Academy for the Blind",
-   "lat": 32.84792,
-   "lon": -83.66851,
-   "cam": [
-    32.84706,
-    -83.66901
-   ],
-   "road": "Vineville Avenue",
-   "osm": "n358685971",
-   "conf": 3,
-   "tags": {
-    "phone": "+1-478-751-6083",
-    "website": "https://www.gabmacon.org/"
-   },
-   "source": "nces+osm"
+   "name": "D F Douglas Elementary School",
+   "lat": 32.30905,
+   "lon": -84.03324,
+   "cam": null,
+   "road": ""
   },
   {
    "id": 3,
-   "name": "Alexander II Magnet School",
-   "lat": 32.83282,
-   "lon": -83.64493,
-   "cam": [
-    32.82911,
-    -83.64872
-   ],
-   "road": "College Street",
-   "osm": "w148255156",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "name": "Southland Academy",
+   "lat": 32.32043,
+   "lon": -84.0188,
+   "cam": null,
+   "road": ""
   },
   {
    "id": 4,
-   "name": "Bernd Elementary School",
-   "lat": 32.81403,
-   "lon": -83.56768,
-   "cam": [
-    32.81334,
-    -83.56754
-   ],
-   "road": "Lanier Heights Road",
-   "osm": "n358680338",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "name": "Douglas High School",
+   "lat": 32.31016,
+   "lon": -84.03241,
+   "cam": null,
+   "road": ""
   },
   {
    "id": 5,
-   "name": "Williams Elementary School",
-   "lat": 32.84542,
-   "lon": -83.64685,
+   "name": "Dooly County Middle & Elementary Schools",
+   "lat": 32.18394,
+   "lon": -83.76675,
    "cam": [
-    32.84464,
-    -83.64682
+    32.18391,
+    -83.7651
    ],
-   "road": "Pursley Street",
-   "osm": "n358709212",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "US 41;GA 7"
   },
   {
    "id": 6,
-   "name": "Ingram/Pye Elementary School",
-   "lat": 32.82148,
-   "lon": -83.65264,
-   "cam": [
-    32.81998,
-    -83.65267
-   ],
-   "road": "Anthony Road",
-   "osm": "w1272671503",
-   "conf": 2,
-   "tags": {
-    "operator": "Bibb County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
+   "name": "School",
+   "lat": 32.30973,
+   "lon": -84.03307,
+   "cam": null,
+   "road": ""
   },
   {
    "id": 7,
-   "name": "Heard Elementary School",
-   "lat": 32.72139,
-   "lon": -83.68802,
+   "name": "Macon County High School",
+   "lat": 32.29104,
+   "lon": -84.01974,
    "cam": [
-    32.72095,
-    -83.68692
+    32.29229,
+    -84.01789
    ],
-   "road": "Houston Road",
-   "osm": "w1087797207",
-   "conf": 3,
-   "tags": {
-    "website": "https://www.bcsdk12.net/Domain/1417",
-    "operator": "Bibb County School District"
-   },
-   "source": "nces+osm"
+   "road": "Vienna Road"
   },
   {
    "id": 8,
-   "name": "Hartley Elementary School",
-   "lat": 32.82322,
-   "lon": -83.6795,
+   "name": "The Westfield School",
+   "lat": 32.43874,
+   "lon": -83.75991,
    "cam": [
-    32.82268,
-    -83.67994
+    32.43786,
+    -83.75846
    ],
-   "road": "Anthony Road",
-   "osm": "w167925214",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "US 41;GA 7"
   },
   {
    "id": 9,
-   "name": "Porter Elementary School",
-   "lat": 32.73726,
-   "lon": -83.69284,
+   "name": "Richardson School",
+   "lat": 32.44709,
+   "lon": -83.94393,
    "cam": [
-    32.73728,
-    -83.69391
+    32.44691,
+    -83.9427
    ],
-   "road": "School Road",
-   "osm": "w1272964246",
-   "conf": 2,
-   "tags": {
-    "operator": "Bibb County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
+   "road": "South Street"
   },
   {
    "id": 10,
-   "name": "Weaver Middle School",
-   "lat": 32.82498,
-   "lon": -83.74321,
+   "name": "Baker Academy",
+   "lat": 32.26822,
+   "lon": -83.48434,
    "cam": [
-    32.825,
-    -83.74534
+    32.26777,
+    -83.48307
    ],
-   "road": "Heath Road",
-   "osm": "w1272671513",
-   "conf": 2,
-   "tags": {
-    "operator": "Bibb County School District"
-   },
-   "source": "nces+osm"
+   "road": "Vienna Highway"
   },
   {
    "id": 11,
-   "name": "Union Elementary School",
-   "lat": 32.83655,
-   "lon": -83.72309,
+   "name": "Southside School",
+   "lat": 32.35182,
+   "lon": -83.71046,
    "cam": [
-    32.83566,
-    -83.72309
+    32.3518,
+    -83.71136
    ],
-   "road": "Mamie Carter Drive",
-   "osm": "w1272593930",
-   "conf": 2,
-   "tags": {
-    "operator": "Bibb County School District"
-   },
-   "source": "nces+osm"
+   "road": "Elko Road"
   },
   {
    "id": 12,
-   "name": "Westside High School",
-   "lat": 32.81596,
-   "lon": -83.74843,
+   "name": "Unadilla Elementary School",
+   "lat": 32.25905,
+   "lon": -83.74323,
    "cam": [
-    32.81743,
-    -83.74547
+    32.26044,
+    -83.74315
    ],
-   "road": "Heath Road",
-   "osm": "r10551541",
-   "conf": 6,
-   "tags": {
-    "phone": "+1-478-779-3800",
-    "website": "https://bibbcountysdwestside.ss19.sharpschool.com/",
-    "operator": "Bibb County School Board",
-    "wikidata": "Q7989693",
-    "wikipedia": "en:Westside High School (Macon, Georgia)",
-    "operator:type": "government"
-   },
-   "source": "nces+osm"
+   "road": "2nd Street"
   },
   {
-   "name": "Central High School",
-   "lat": 32.8368,
-   "lon": -83.6569,
+   "id": 13,
+   "name": "Unadilla High School",
+   "lat": 32.2621,
+   "lon": -83.74018,
    "cam": [
-    32.83596,
-    -83.65692
+    32.26046,
+    -83.74028
    ],
-   "road": "Napier Ave",
-   "source": "nces-only",
-   "id": 13
+   "road": "2nd Street"
   },
   {
    "id": 14,
-   "name": "Southwest High School",
-   "lat": 32.80764,
-   "lon": -83.67546,
-   "cam": [
-    32.80759,
-    -83.67478
-   ],
-   "road": "Washington Drive",
-   "osm": "n358776083",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "name": "Lumpkin Street School",
+   "lat": 32.29044,
+   "lon": -83.46962,
+   "cam": null,
+   "road": ""
   },
   {
-   "name": "Miller Magnet Middle School",
-   "lat": 32.8389,
-   "lon": -83.6581,
-   "cam": [
-    32.83879,
-    -83.65759
-   ],
-   "road": "Hendley St",
-   "source": "nces-only",
-   "id": 15
+   "id": 15,
+   "name": "Hawkinsville High School",
+   "lat": 32.28192,
+   "lon": -83.49003,
+   "cam": null,
+   "road": ""
   },
   {
    "id": 16,
-   "name": "Heritage Elementary School",
-   "lat": 32.84446,
-   "lon": -83.7573,
+   "name": "Tucker Elementary School",
+   "lat": 32.44884,
+   "lon": -83.7218,
    "cam": [
-    32.84555,
-    -83.75556
+    32.4501,
+    -83.72202
    ],
-   "road": "Thomaston Road",
-   "osm": "w1272821961",
-   "conf": 2,
-   "tags": {
-    "operator": "Bibb County School District"
-   },
-   "source": "nces+osm"
+   "road": "Tucker Road"
   },
   {
    "id": 17,
-   "name": "Skyview Elementary School",
-   "lat": 32.75087,
-   "lon": -83.75781,
+   "name": "Pulaski County School",
+   "lat": 32.28234,
+   "lon": -83.48392,
    "cam": [
-    32.75087,
-    -83.7581
+    32.28107,
+    -83.48361
    ],
-   "road": "Skyhawk Circle",
-   "osm": "r12929861",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478-779-4000",
-    "website": "https://skyview.bcsdk12.net/",
-    "operator": "Bibb County School Board",
-    "operator:type": "government"
-   },
-   "source": "nces+osm"
+   "road": "Unadilla Highway"
   },
   {
    "id": 18,
-   "name": "Vineville Academy",
-   "lat": 32.84471,
-   "lon": -83.65552,
+   "name": "Pulaski County Middle School",
+   "lat": 32.27875,
+   "lon": -83.47352,
    "cam": [
-    32.84539,
-    -83.65538
+    32.27962,
+    -83.47468
    ],
-   "road": "Vineville Avenue",
-   "osm": "w180076839",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "McCormick Avenue"
   },
   {
    "id": 19,
-   "name": "Rutland High School",
-   "lat": 32.73786,
-   "lon": -83.71407,
+   "name": "Bleckley County Primary School",
+   "lat": 32.39295,
+   "lon": -83.34458,
    "cam": [
-    32.73975,
-    -83.71572
+    32.39426,
+    -83.34573
    ],
-   "road": "Skipper Road",
-   "osm": "w176739974",
-   "conf": 5,
-   "tags": {
-    "phone": "+1 478-779-3100",
-    "website": "http://schools.bibb.k12.ga.us/rutlandhs",
-    "wikidata": "Q16873826"
-   },
-   "source": "nces+osm"
+   "road": "East Dykes Street"
   },
   {
    "id": 20,
-   "name": "Rutland Middle School",
-   "lat": 32.73672,
-   "lon": -83.71515,
+   "name": "Chester Elementary School",
+   "lat": 32.39128,
+   "lon": -83.15099,
    "cam": [
-    32.73975,
-    -83.71572
+    32.39153,
+    -83.15015
    ],
-   "road": "Skipper Road",
-   "osm": "w147587109",
-   "conf": 3,
-   "tags": {
-    "phone": "+1 478-779-4400",
-    "website": "http://schools.bibb.k12.ga.us/rutlandms"
-   },
-   "source": "nces+osm"
+   "road": "Main Street"
   },
   {
    "id": 21,
-   "name": "Ballard Hudson Middle School",
-   "lat": 32.81856,
-   "lon": -83.65777,
+   "name": "Dodge Elementary School",
+   "lat": 32.23101,
+   "lon": -83.22904,
    "cam": [
-    32.81855,
-    -83.65944
+    32.23037,
+    -83.22878
    ],
-   "road": "Lincoln Street",
-   "osm": "r15755169",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Old Dodge High Road"
   },
   {
    "id": 22,
-   "name": "Bruce Elementary School",
-   "lat": 32.79875,
-   "lon": -83.65157,
+   "name": "Eastman Elementary School",
+   "lat": 32.1899,
+   "lon": -83.17432,
    "cam": [
-    32.79935,
-    -83.65155
+    32.19016,
+    -83.17333
    ],
-   "road": "Ormond Terrace",
-   "osm": "n358681657",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "College Street"
   },
   {
-   "name": "Southfield Elementary School",
-   "lat": 32.782305,
-   "lon": -83.690255,
+   "id": 23,
+   "name": "Cochran School",
+   "lat": 32.39349,
+   "lon": -83.34516,
    "cam": [
-    32.78256,
-    -83.69025
+    32.39426,
+    -83.34573
    ],
-   "road": "Bloomfield Drive Ext",
-   "source": "nces-only",
-   "id": 23
+   "road": "East Dykes Street"
   },
   {
    "id": 24,
-   "name": "Veterans Elementary School",
-   "lat": 32.81338,
-   "lon": -83.71478,
+   "name": "Georgia Academy of Aviation, Mathematics, Engineering, and Science - Welch Hall",
+   "lat": 32.38232,
+   "lon": -83.34428,
    "cam": [
-    32.81337,
-    -83.71335
+    32.38272,
+    -83.34485
    ],
-   "road": "Faubus Avenue",
-   "osm": "w970424021",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478-779-2400",
-    "website": "https://veterans.bcsdk12.net/",
-    "operator": "Bibb County School District",
-    "operator:type": "government"
-   },
-   "source": "nces+osm"
+   "road": "Frank Cook Road"
   },
   {
-   "name": "John Robert Lewis Elementary School",
-   "lat": 32.833172,
-   "lon": -83.689841,
+   "id": 25,
+   "name": "Dodge County High School",
+   "lat": 32.20543,
+   "lon": -83.19337,
    "cam": [
-    32.83417,
-    -83.68982
+    32.20491,
+    -83.19282
    ],
-   "road": "Greenbriar Road",
-   "source": "nces-only",
-   "id": 25
+   "road": "Pearl Bates Avenue"
   },
   {
    "id": 26,
+   "name": "School",
+   "lat": 32.40035,
+   "lon": -83.32839,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 27,
+   "name": "Bleckley County High School",
+   "lat": 32.4006,
+   "lon": -83.3285,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 28,
+   "name": "School",
+   "lat": 32.40478,
+   "lon": -83.32942,
+   "cam": [
+    32.40569,
+    -83.33056
+   ],
+   "road": "Dykes Street"
+  },
+  {
+   "id": 29,
+   "name": "Bleckley County Middle School",
+   "lat": 32.40454,
+   "lon": -83.32973,
+   "cam": [
+    32.40569,
+    -83.33056
+   ],
+   "road": "Dykes Street"
+  },
+  {
+   "id": 30,
+   "name": "School",
+   "lat": 32.20948,
+   "lon": -83.21155,
+   "cam": [
+    32.21078,
+    -83.21304
+   ],
+   "road": "Orphans Cemetery Road"
+  },
+  {
+   "id": 31,
+   "name": "Dodge County Middle School",
+   "lat": 32.20442,
+   "lon": -83.18938,
+   "cam": [
+    32.20631,
+    -83.19057
+   ],
+   "road": "Pearl Bates Avenue"
+  },
+  {
+   "id": 32,
+   "name": "Eastman Middle School",
+   "lat": 32.1849,
+   "lon": -83.18807,
+   "cam": [
+    32.1844,
+    -83.18721
+   ],
+   "road": "Dr. Martin Luther King Jr. Drive"
+  },
+  {
+   "id": 33,
+   "name": "Bleckley Elementary School",
+   "lat": 32.4101,
+   "lon": -83.32208,
+   "cam": [
+    32.41112,
+    -83.32373
+   ],
+   "road": "Dykes Street"
+  },
+  {
+   "id": 34,
+   "name": "Crawford County Comprehensive High School",
+   "lat": 32.72042,
+   "lon": -84.00491,
+   "cam": [
+    32.72186,
+    -84.00577
+   ],
+   "road": "East Agency Street"
+  },
+  {
+   "id": 35,
+   "name": "Crawford County Elementary School",
+   "lat": 32.7357,
+   "lon": -84.01741,
+   "cam": [
+    32.73582,
+    -84.0164
+   ],
+   "road": "US 341;GA 7;GA 42"
+  },
+  {
+   "id": 36,
+   "name": "Crawford County Middle School",
+   "lat": 32.72292,
+   "lon": -84.00991,
+   "cam": [
+    32.72344,
+    -84.01008
+   ],
+   "road": "East Crusselle Street"
+  },
+  {
+   "id": 37,
+   "name": "Byron Elementary School",
+   "lat": 32.65403,
+   "lon": -83.76213,
+   "cam": [
+    32.65342,
+    -83.7614
+   ],
+   "road": "Moseley Road"
+  },
+  {
+   "id": 38,
+   "name": "Byron School",
+   "lat": 32.6507,
+   "lon": -83.75213,
+   "cam": [
+    32.65149,
+    -83.75192
+   ],
+   "road": "New Dunbar Road"
+  },
+  {
+   "id": 39,
+   "name": "Peach County High School",
+   "lat": 32.56709,
+   "lon": -83.90741,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 40,
+   "name": "Byron Middle School",
+   "lat": 32.64839,
+   "lon": -83.753,
+   "cam": [
+    32.64705,
+    -83.75385
+   ],
+   "road": "West White Road"
+  },
+  {
+   "id": 41,
+   "name": "Kay Road Elementary School",
+   "lat": 32.61716,
+   "lon": -83.76869,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 42,
+   "name": "Hunt Elementary School",
+   "lat": 32.54487,
+   "lon": -83.88468,
+   "cam": [
+    32.54585,
+    -83.88484
+   ],
+   "road": "Spruce Street"
+  },
+  {
+   "id": 43,
+   "name": "School",
+   "lat": 32.56829,
+   "lon": -83.90984,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 44,
+   "name": "Fort Valley Middle School",
+   "lat": 32.56917,
+   "lon": -83.89782,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 45,
+   "name": "Hunt Elementary School",
+   "lat": 32.5743,
+   "lon": -83.9063,
+   "cam": [
+    32.57539,
+    -83.90464
+   ],
+   "road": "US 341;GA 7"
+  },
+  {
+   "id": 46,
+   "name": "Peach County High School",
+   "lat": 32.59175,
+   "lon": -83.83981,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 47,
+   "name": "School",
+   "lat": 32.61676,
+   "lon": -83.76859,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 48,
+   "name": "Central Fellowship Christian Academy",
+   "lat": 32.68903,
+   "lon": -83.63435,
+   "cam": [
+    32.68873,
+    -83.63551
+   ],
+   "road": "Hawkinsville Road"
+  },
+  {
+   "id": 49,
+   "name": "Elberta School",
+   "lat": 32.6532,
+   "lon": -83.62352,
+   "cam": [
+    32.65347,
+    -83.62419
+   ],
+   "road": "Elberta Road"
+  },
+  {
+   "id": 50,
+   "name": "Elem School",
+   "lat": 32.45821,
+   "lon": -83.72713,
+   "cam": [
+    32.45941,
+    -83.72755
+   ],
+   "road": "Main Street"
+  },
+  {
+   "id": 51,
+   "name": "Kings Chapel Elementary School",
+   "lat": 32.45487,
+   "lon": -83.65352,
+   "cam": [
+    32.4547,
+    -83.65367
+   ],
+   "road": "Arena Road"
+  },
+  {
+   "id": 52,
+   "name": "Pearl Stephens Elementary School",
+   "lat": 32.61124,
+   "lon": -83.60695,
+   "cam": [
+    32.61157,
+    -83.60899
+   ],
+   "road": "Martin Luther King Junior Boulevard"
+  },
+  {
+   "id": 53,
+   "name": "Macedonia School",
+   "lat": 32.74492,
+   "lon": -83.67395,
+   "cam": [
+    32.74457,
+    -83.67324
+   ],
+   "road": "Houston Road"
+  },
+  {
+   "id": 54,
+   "name": "Miller Elementary School",
+   "lat": 32.61542,
+   "lon": -83.63824,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 55,
+   "name": "New Hope School",
+   "lat": 32.46571,
+   "lon": -83.73935,
+   "cam": [
+    32.46643,
+    -83.73869
+   ],
+   "road": "Sam Nunn Boulevard"
+  },
+  {
+   "id": 56,
+   "name": "Northside High School",
+   "lat": 32.62792,
+   "lon": -83.63074,
+   "cam": [
+    32.62803,
+    -83.63199
+   ],
+   "road": "Northside Drive"
+  },
+  {
+   "id": 57,
+   "name": "Parkwood School",
+   "lat": 32.62431,
+   "lon": -83.62991,
+   "cam": [
+    32.62409,
+    -83.62921
+   ],
+   "road": "Parkwood Drive"
+  },
+  {
+   "id": 58,
+   "name": "R W Lindsey School",
+   "lat": 32.63931,
+   "lon": -83.61602,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 59,
+   "name": "Rumble Academy of Warner Robins",
+   "lat": 32.61393,
+   "lon": -83.61487,
+   "cam": [
+    32.61395,
+    -83.61314
+   ],
+   "road": "South Davis Drive"
+  },
+  {
+   "id": 60,
+   "name": "C.B. Watson Primary School",
+   "lat": 32.6085,
+   "lon": -83.61136,
+   "cam": [
+    32.60942,
+    -83.61169
+   ],
+   "road": "Martin Luther King Junior Boulevard"
+  },
+  {
+   "id": 61,
+   "name": "West Side School",
+   "lat": 32.62181,
+   "lon": -83.62324,
+   "cam": [
+    32.6222,
+    -83.62249
+   ],
+   "road": "North Pleasant Hill Road"
+  },
+  {
+   "id": 62,
+   "name": "Windsor Academy",
+   "lat": 32.73173,
+   "lon": -83.69939,
+   "cam": [
+    32.73229,
+    -83.69936
+   ],
+   "road": "Jones Road"
+  },
+  {
+   "id": 63,
+   "name": "Centerville Elementary School",
+   "lat": 32.62903,
+   "lon": -83.68907,
+   "cam": [
+    32.62879,
+    -83.68974
+   ],
+   "road": "North Houston Lake Boulevard"
+  },
+  {
+   "id": 64,
+   "name": "Christian Life School",
+   "lat": 32.59764,
+   "lon": -83.60352,
+   "cam": [
+    32.59809,
+    -83.6034
+   ],
+   "road": "Wellborn Road"
+  },
+  {
+   "id": 65,
+   "name": "Evergreen Baptist School",
+   "lat": 32.63764,
+   "lon": -83.61407,
+   "cam": [
+    32.63782,
+    -83.6129
+   ],
+   "road": "North Davis Drive"
+  },
+  {
+   "id": 66,
+   "name": "Perry Elementary School",
+   "lat": 32.45821,
+   "lon": -83.72741,
+   "cam": [
+    32.4592,
+    -83.72816
+   ],
+   "road": "Main Street"
+  },
+  {
+   "id": 67,
+   "name": "Tabor Academy of Northside",
+   "lat": 32.62708,
+   "lon": -83.62851,
+   "cam": [
+    32.62633,
+    -83.62921
+   ],
+   "road": "Parkwood Drive"
+  },
+  {
+   "id": 68,
+   "name": "Warner Robins High School",
+   "lat": 32.61014,
+   "lon": -83.61435,
+   "cam": [
+    32.60998,
+    -83.6131
+   ],
+   "road": "South Davis Drive"
+  },
+  {
+   "id": 69,
+   "name": "Central Fellowship Academy",
+   "lat": 32.71903,
+   "lon": -83.65352,
+   "cam": [
+    32.71995,
+    -83.65135
+   ],
+   "road": "Hawkinsville Road"
+  },
+  {
+   "id": 70,
+   "name": "Houston County High School",
+   "lat": 32.55303,
+   "lon": -83.67447,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 71,
+   "name": "Westside Christian Academy",
+   "lat": 32.6613,
+   "lon": -83.69037,
+   "cam": [
+    32.66167,
+    -83.68931
+   ],
+   "road": "Simmons Road"
+  },
+  {
+   "id": 72,
+   "name": "Feagin Mill Middle School",
+   "lat": 32.57012,
+   "lon": -83.6758,
+   "cam": [
+    32.571,
+    -83.67557
+   ],
+   "road": "Feagin Mill Road"
+  },
+  {
+   "id": 73,
+   "name": "Hilltop Elementary",
+   "lat": 32.5434,
+   "lon": -83.62158,
+   "cam": [
+    32.54434,
+    -83.62017
+   ],
+   "road": "Robert Bryson Smith Parkway"
+  },
+  {
+   "id": 74,
+   "name": "Bonaire Middle School",
+   "lat": 32.54488,
+   "lon": -83.58832,
+   "cam": [
+    32.54375,
+    -83.58854
+   ],
+   "road": "Old Highway 96"
+  },
+  {
+   "id": 75,
+   "name": "David A. Perdue Primary School",
+   "lat": 32.54797,
+   "lon": -83.67411,
+   "cam": [
+    32.5463,
+    -83.67453
+   ],
+   "road": "Cohen Walker Drive"
+  },
+  {
+   "id": 76,
    "name": "David A. Perdue Elementary School",
    "lat": 32.54943,
    "lon": -83.67028,
    "cam": [
-    32.54943,
-    -83.67
+    32.54744,
+    -83.66937
    ],
-   "road": "Sutherlin Drive",
-   "osm": "n3610817160",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
+   "road": "Cohen Walker Drive"
   },
   {
-   "id": 27,
+   "id": 77,
+   "name": "Lake Joy Elementary School",
+   "lat": 32.57752,
+   "lon": -83.69532,
+   "cam": [
+    32.57793,
+    -83.69422
+   ],
+   "road": "Lake Joy Road"
+  },
+  {
+   "id": 78,
+   "name": "School",
+   "lat": 32.46199,
+   "lon": -83.70974,
+   "cam": [
+    32.46158,
+    -83.71124
+   ],
+   "road": "Morningside Drive"
+  },
+  {
+   "id": 79,
    "name": "Quail Run Elementary School",
    "lat": 32.60874,
    "lon": -83.6881,
@@ -430,966 +817,1423 @@
     32.6097,
     -83.68787
    ],
-   "road": "Smithville Church Road",
-   "osm": "n9896313713",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478-953-0415",
-    "website": "https://qres.hcbe.net/",
-    "operator": "Houston County Board of Education",
-    "operator:type": "public",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "nces+osm"
+   "road": "Smithville Church Road"
   },
   {
-   "id": 28,
+   "id": 80,
+   "name": "Morningside Elementary School",
+   "lat": 32.46456,
+   "lon": -83.70954,
+   "cam": [
+    32.46583,
+    -83.70964
+   ],
+   "road": "Kings Chapel Road"
+  },
+  {
+   "id": 81,
+   "name": "Rutland Middle School",
+   "lat": 32.73668,
+   "lon": -83.71504,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 82,
+   "name": "Rutland High School",
+   "lat": 32.73784,
+   "lon": -83.71388,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 83,
+   "name": "Shirley Hills School",
+   "lat": 32.60294,
+   "lon": -83.651,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 84,
+   "name": "Matt Arthur Elementary School",
+   "lat": 32.50484,
+   "lon": -83.65085,
+   "cam": [
+    32.50619,
+    -83.65102
+   ],
+   "road": "GA 127"
+  },
+  {
+   "id": 85,
+   "name": "Warner Robins Junior High",
+   "lat": 32.59716,
+   "lon": -83.6545,
+   "cam": [
+    32.59619,
+    -83.65634
+   ],
+   "road": "Corder Road"
+  },
+  {
+   "id": 86,
+   "name": "School",
+   "lat": 32.60852,
+   "lon": -83.61131,
+   "cam": [
+    32.60942,
+    -83.61169
+   ],
+   "road": "Martin Luther King Junior Boulevard"
+  },
+  {
+   "id": 87,
+   "name": "School",
+   "lat": 32.61067,
+   "lon": -83.60713,
+   "cam": [
+    32.61126,
+    -83.60913
+   ],
+   "road": "Martin Luther King Junior Boulevard"
+  },
+  {
+   "id": 88,
+   "name": "School",
+   "lat": 32.54308,
+   "lon": -83.62116,
+   "cam": [
+    32.54355,
+    -83.6196
+   ],
+   "road": "Robert Bryson Smith Parkway"
+  },
+  {
+   "id": 89,
    "name": "Bonaire Elementary School",
-   "lat": 32.54668,
-   "lon": -83.60075,
+   "lat": 32.54719,
+   "lon": -83.60071,
    "cam": [
-    32.54505,
-    -83.60044
+    32.5491,
+    -83.60045
    ],
-   "road": "Church Street",
-   "osm": "w633151875",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Old Highway 96"
   },
   {
-   "name": "Thomson Middle School",
-   "lat": 32.63378,
-   "lon": -83.693689,
+   "id": 90,
+   "name": "School",
+   "lat": 32.5453,
+   "lon": -83.58704,
    "cam": [
-    32.63434,
-    -83.69368
+    32.54374,
+    -83.58689
    ],
-   "road": "Thomson Street",
-   "source": "nces-only",
-   "id": 29
+   "road": "Old Highway 96"
   },
   {
-   "id": 30,
-   "name": "Perry High School",
-   "lat": 32.46931,
-   "lon": -83.72638,
+   "id": 91,
+   "name": "Bonaire Primary School",
+   "lat": 32.53773,
+   "lon": -83.57135,
    "cam": [
-    32.46676,
-    -83.72643
+    32.53854,
+    -83.56997
    ],
-   "road": "North Avenue",
-   "osm": "w1274324044",
-   "conf": 3,
-   "tags": {
-    "website": "https://phs.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
+   "road": "Thompson Mill Road"
   },
   {
-   "id": 31,
+   "id": 92,
+   "name": "School",
+   "lat": 32.61086,
+   "lon": -83.61432,
+   "cam": [
+    32.61087,
+    -83.61313
+   ],
+   "road": "South Davis Drive"
+  },
+  {
+   "id": 93,
+   "name": "School",
+   "lat": 32.54821,
+   "lon": -83.67382,
+   "cam": [
+    32.5463,
+    -83.67453
+   ],
+   "road": "Cohen Walker Drive"
+  },
+  {
+   "id": 94,
+   "name": "School",
+   "lat": 32.54922,
+   "lon": -83.67158,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 95,
    "name": "Northside Middle School",
-   "lat": 32.63685,
-   "lon": -83.64355,
+   "lat": 32.63642,
+   "lon": -83.64356,
    "cam": [
-    32.6369,
-    -83.64546
+    32.63547,
+    -83.64156
    ],
-   "road": "Johnson Road",
-   "osm": "w700973431",
-   "conf": 4,
-   "tags": {
-    "phone": "+1-478-929-7124",
-    "website": "https://nms.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
+   "road": "North Houston Road"
   },
   {
-   "id": 32,
+   "id": 96,
    "name": "Huntington Middle School",
-   "lat": 32.5997,
-   "lon": -83.60083,
+   "lat": 32.59974,
+   "lon": -83.60082,
    "cam": [
-    32.60171,
-    -83.60086
+    32.59921,
+    -83.6034
    ],
-   "road": "South Armed Forces Boulevard",
-   "osm": "w700973439",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education",
-    "not:brand:wikidata": "Q5945399"
-   },
-   "source": "nces+osm"
+   "road": "Wellborn Road"
   },
   {
-   "id": 33,
-   "name": "Parkwood Elementary School",
-   "lat": 32.62431,
-   "lon": -83.62991,
+   "id": 97,
+   "name": "Russell Elementary",
+   "lat": 32.5966,
+   "lon": -83.63538,
    "cam": [
-    32.6238,
-    -83.6299
+    32.59765,
+    -83.63685
    ],
-   "road": "Gordon Street",
-   "osm": "n358697721",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Kimberly Road"
   },
   {
-   "id": 34,
-   "name": "Westside Elementary School",
-   "lat": 32.62181,
-   "lon": -83.62324,
+   "id": 98,
+   "name": "Win Academy",
+   "lat": 32.60195,
+   "lon": -83.61692,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 99,
+   "name": "School",
+   "lat": 32.62173,
+   "lon": -83.62412,
    "cam": [
-    32.62181,
+    32.6222,
     -83.62249
    ],
-   "road": "North Pleasant Hill Road",
-   "osm": "n358708544",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "North Pleasant Hill Road"
   },
   {
-   "id": 35,
-   "name": "Morningside Elementary School",
-   "lat": 32.46437,
-   "lon": -83.70959,
+   "id": 100,
+   "name": "School",
+   "lat": 32.63045,
+   "lon": -83.63105,
    "cam": [
-    32.46438,
-    -83.71133
+    32.63052,
+    -83.632
    ],
-   "road": "Morningside Drive",
-   "osm": "w31464474",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478 988 6261",
-    "website": "http://morningsideelem.ga.hce.schoolinsites.com/",
-    "operator": "Houston County School District"
-   },
-   "source": "nces+osm"
+   "road": "Northside Drive"
   },
   {
-   "id": 36,
-   "name": "Northside High School",
-   "lat": 32.62792,
-   "lon": -83.63074,
+   "id": 101,
+   "name": "School",
+   "lat": 32.62779,
+   "lon": -83.62982,
    "cam": [
-    32.62794,
-    -83.63199
+    32.62634,
+    -83.6304
    ],
-   "road": "Northside Drive",
-   "osm": "n358696323",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Green Street"
   },
   {
-   "id": 37,
-   "name": "Centerville Elementary School",
-   "lat": 32.62903,
-   "lon": -83.68907,
+   "id": 102,
+   "name": "School",
+   "lat": 32.62476,
+   "lon": -83.63039,
    "cam": [
-    32.62904,
-    -83.68973
+    32.62515,
+    -83.62921
    ],
-   "road": "North Houston Lake Boulevard",
-   "osm": "n358775210",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478-953-0400",
-    "website": "https://ces.hcbe.net/",
-    "operator": "Houston County Board of Education",
-    "operator:type": "government",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "nces+osm"
+   "road": "Parkwood Drive"
   },
   {
-   "id": 38,
-   "name": "Tucker Elementary School",
-   "lat": 32.44891,
-   "lon": -83.72179,
+   "id": 103,
+   "name": "School",
+   "lat": 32.62601,
+   "lon": -83.62859,
    "cam": [
-    32.45002,
-    -83.72227
+    32.62592,
+    -83.62921
    ],
-   "road": "Tucker Road",
-   "osm": "w493029991",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478 988 6278",
-    "website": "https://tes.hcbe.net/",
-    "operator": "Houston County School District"
-   },
-   "source": "nces+osm"
+   "road": "Parkwood Drive"
   },
   {
-   "id": 39,
-   "name": "Kings Chapel Elementary School",
-   "lat": 32.45487,
-   "lon": -83.65352,
+   "id": 104,
+   "name": "Houston County Career Academy",
+   "lat": 32.59514,
+   "lon": -83.65427,
    "cam": [
-    32.45487,
-    -83.65367
+    32.59489,
+    -83.6556
    ],
-   "road": "Arena Road",
-   "osm": "n358689547",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Corder Road"
   },
   {
-   "id": 40,
-   "name": "Warner Robins Middle School",
-   "lat": 32.59742,
-   "lon": -83.65423,
+   "id": 105,
+   "name": "Eagle Springs Elementary School",
+   "lat": 32.63004,
+   "lon": -83.71049,
    "cam": [
-    32.59787,
-    -83.65554
+    32.62966,
+    -83.70908
    ],
-   "road": "Busa Drive",
-   "osm": "w341955855",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
+   "road": "US 41;GA 11"
   },
   {
-   "id": 41,
-   "name": "Shirley Hills Elementary School",
-   "lat": 32.60268,
-   "lon": -83.65101,
+   "id": 106,
+   "name": "School",
+   "lat": 32.53648,
+   "lon": -83.56968,
    "cam": [
-    32.60268,
-    -83.65194
+    32.53705,
+    -83.56877
    ],
-   "road": "Mary Lane",
-   "osm": "w229603061",
-   "conf": 0,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Thompson Mill Road"
   },
   {
-   "id": 42,
+   "id": 107,
+   "name": "School",
+   "lat": 32.60866,
+   "lon": -83.68844,
+   "cam": [
+    32.60971,
+    -83.68795
+   ],
+   "road": "Smithville Church Road"
+  },
+  {
+   "id": 108,
    "name": "Perry Middle School",
-   "lat": 32.48556,
+   "lat": 32.48519,
    "lon": -83.72708,
    "cam": [
-    32.48557,
-    -83.72744
+    32.48671,
+    -83.72693
    ],
-   "road": "North Perry Parkway",
-   "osm": "w1087796249",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm",
-   "nocam": true
+   "road": "North Perry Parkway"
   },
   {
-   "id": 43,
-   "name": "Miller Elementary School",
-   "lat": 32.61542,
-   "lon": -83.63824,
+   "id": 109,
+   "name": "Heard Elementary School",
+   "lat": 32.72184,
+   "lon": -83.68764,
    "cam": [
-    32.61602,
-    -83.63824
+    32.72106,
+    -83.68685
    ],
-   "road": "Sheridan Way",
-   "osm": "n358692541",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "road": "Houston Road"
   },
   {
-   "id": 44,
-   "name": "Warner Robins High School",
-   "lat": 32.61014,
-   "lon": -83.61435,
-   "cam": [
-    32.60922,
-    -83.61435
-   ],
-   "road": "Martin Luther King Junior Boulevard",
-   "osm": "n358775440",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
-  },
-  {
-   "id": 45,
-   "name": "Russell Elementary School",
-   "lat": 32.59661,
-   "lon": -83.63539,
-   "cam": [
-    32.5951,
-    -83.63541
-   ],
-   "road": "Patriot Way",
-   "osm": "w700975505",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
-  },
-  {
-   "id": 46,
-   "name": "Feagin Mill Middle School",
-   "lat": 32.57012,
-   "lon": -83.6758,
-   "cam": [
-    32.57099,
-    -83.67581
-   ],
-   "road": "Feagin Mill Road",
-   "osm": "n1669530875",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478 953-0430",
-    "website": "https://fmms.hcbe.net/",
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 47,
-   "name": "Bonaire Middle School",
-   "lat": 32.54488,
-   "lon": -83.58832,
-   "cam": [
-    32.54383,
-    -83.58957
-   ],
-   "road": "Old Highway 96",
-   "osm": "n3114328201",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
-  },
-  {
-   "id": 48,
-   "name": "Pearl Stephens Elementary School",
-   "lat": 32.61124,
-   "lon": -83.60695,
-   "cam": [
-    32.61169,
-    -83.60714
-   ],
-   "road": "Pearl Stephens Way",
-   "osm": "n358690318",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 49,
-   "name": "Northside Elementary School",
-   "lat": 32.65489,
-   "lon": -83.65716,
-   "cam": [
-    32.6549,
-    -83.65577
-   ],
-   "road": "Sullivan Road",
-   "osm": "w1273592873",
-   "conf": 3,
-   "tags": {
-    "website": "https://nes.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 50,
-   "name": "Houston County High School",
-   "lat": 32.55176,
-   "lon": -83.67609,
-   "cam": [
-    32.55017,
-    -83.67995
-   ],
-   "road": "Jerry Barker Drive",
-   "osm": "w1457917226",
-   "conf": 3,
-   "tags": {
-    "website": "https://hchs.hcbe.net/",
-    "operator": "Houston County Board of Education",
-    "not:operator:wikidata": "Q5916473"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 51,
-   "name": "Eagle Springs Elementary",
-   "lat": 32.63005,
-   "lon": -83.71077,
-   "cam": [
-    32.63004,
-    -83.70907
-   ],
-   "road": "US 41;GA 11",
-   "osm": "w761118078",
-   "conf": 5,
-   "tags": {
-    "phone": "+1-478-953-0450",
-    "website": "https://eses.hcbe.net/",
-    "operator": "Houston County Board of Education",
-    "isced:level": "0;1",
-    "operator:type": "public",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 52,
-   "name": "Matthew Arthur Elementary School",
-   "lat": 32.50487,
-   "lon": -83.65086,
-   "cam": [
-    32.50303,
-    -83.65581
-   ],
-   "road": "Hawk's Nest Drive",
-   "osm": "w341133284",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478 988 6170",
-    "website": "https://maes.hcbe.net/",
-    "operator": "Houston County School District"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 53,
-   "name": "C. B. Watson Primary School",
-   "lat": 32.6085,
-   "lon": -83.61136,
-   "cam": [
-    32.60921,
-    -83.6131
-   ],
-   "road": "Martin Luther King Junior Boulevard",
-   "osm": "n358708061",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "name": "Lake Joy Primary School",
-   "lat": 32.5775,
-   "lon": -83.6956,
-   "cam": [
-    32.5779,
-    -83.69421
-   ],
-   "road": "Lake Joy Rd",
-   "source": "nces-only",
-   "id": 54
-  },
-  {
-   "id": 55,
-   "name": "David A. Perdue Primary",
-   "lat": 32.54797,
-   "lon": -83.67411,
-   "cam": [
-    32.54588,
-    -83.67288
-   ],
-   "road": "Cohen Walker Drive",
-   "osm": "n3610817159",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 56,
-   "name": "Hilltop Elementary School",
-   "lat": 32.5434,
-   "lon": -83.62158,
-   "cam": [
-    32.54418,
-    -83.62006
-   ],
-   "road": "Robert Bryson Smith Parkway",
-   "osm": "n1921268567",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 57,
-   "name": "Lake Joy Elementary School",
-   "lat": 32.57752,
-   "lon": -83.69532,
-   "cam": [
-    32.5785,
-    -83.7013
-   ],
-   "road": "Lakeview Road",
-   "osm": "n5177151992",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
-  },
-  {
-   "id": 58,
-   "name": "Mossy Creek Middle School",
-   "lat": 32.53511,
-   "lon": -83.69975,
-   "cam": [
-    32.53555,
-    -83.70108
-   ],
-   "road": "Danny Carpenter Drive",
-   "osm": "w1274766744",
-   "conf": 4,
-   "tags": {
-    "phone": "+1-478-988-6171",
-    "website": "https://mcms.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 59,
-   "name": "Veterans High School",
-   "lat": 32.51278,
-   "lon": -83.61257,
-   "cam": [
-    32.51304,
-    -83.61124
-   ],
-   "road": "Piney Grove Road",
-   "osm": "w1274302138",
-   "conf": 4,
-   "tags": {
-    "phone": "+1-478-218-7537",
-    "website": "https://vhs.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 60,
+   "id": 110,
    "name": "Langston Road Elementary School",
-   "lat": 32.49905,
-   "lon": -83.70298,
+   "lat": 32.49908,
+   "lon": -83.70299,
    "cam": [
     32.49791,
-    -83.70052
+    -83.70311
    ],
-   "road": "Langston Road",
-   "osm": "w1169544832",
-   "conf": 4,
-   "tags": {
-    "phone": "+1-478-988-6160",
-    "website": "https://lres.hcbe.net/",
-    "operator": "Houston County School District"
-   },
-   "source": "nces+osm"
+   "road": "Langston Road"
   },
   {
-   "id": 61,
-   "name": "Bonaire Primary School",
-   "lat": 32.53781,
-   "lon": -83.57113,
+   "id": 111,
+   "name": "School",
+   "lat": 32.63006,
+   "lon": -83.7107,
    "cam": [
-    32.5373,
-    -83.57317
+    32.62966,
+    -83.70908
    ],
-   "road": "Flat Shoal Drive",
-   "osm": "w685854446",
-   "conf": 3,
-   "tags": {
-    "website": "https://bps.hcbe.net/",
-    "operator": "Houston County Board of Education",
-    "operator:type": "public",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "nces+osm"
+   "road": "US 41;GA 11"
   },
   {
-   "id": 62,
+   "id": 112,
+   "name": "School",
+   "lat": 32.72899,
+   "lon": -83.69954,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 113,
+   "name": "Porter Elementary School",
+   "lat": 32.73726,
+   "lon": -83.69284,
+   "cam": [
+    32.73739,
+    -83.69391
+   ],
+   "road": "School Road"
+  },
+  {
+   "id": 114,
+   "name": "School",
+   "lat": 32.73723,
+   "lon": -83.71375,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 115,
+   "name": "Northside Elementary School",
+   "lat": 32.65526,
+   "lon": -83.65714,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 116,
+   "name": "Veterans High School",
+   "lat": 32.51234,
+   "lon": -83.61203,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 117,
+   "name": "Perry High School",
+   "lat": 32.46939,
+   "lon": -83.726,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 118,
+   "name": "Mossy Creek Middle School",
+   "lat": 32.53535,
+   "lon": -83.70012,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 119,
    "name": "Langston Road Primary School",
-   "lat": 32.50147,
-   "lon": -83.70444,
-   "cam": [
-    32.49791,
-    -83.70052
-   ],
-   "road": "Langston Road",
-   "osm": "w1274777563",
-   "conf": 4,
-   "tags": {
-    "phone": "+1-478-988-6148",
-    "website": "https://lrps.hcbe.net/",
-    "operator": "Houston County School District",
-    "operator:type": "public"
-   },
-   "source": "nces+osm"
+   "lat": 32.50135,
+   "lon": -83.70435,
+   "cam": null,
+   "road": ""
   },
   {
-   "name": "Hunt Elementary School",
-   "lat": 32.573951,
-   "lon": -83.906744,
+   "id": 120,
+   "name": "School",
+   "lat": 32.5763,
+   "lon": -83.69492,
    "cam": [
-    32.57445,
-    -83.90708
+    32.57695,
+    -83.69375
    ],
-   "road": "US Highway 341",
-   "source": "nces-only",
-   "id": 63
+   "road": "Lake Joy Road"
   },
   {
-   "id": 64,
-   "name": "Byron Elementary School",
-   "lat": 32.65403,
-   "lon": -83.76213,
-   "cam": [
-    32.65473,
-    -83.76169
-   ],
-   "road": "Main Street",
-   "osm": "n358745372",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
+   "id": 121,
+   "name": "Houston County High School",
+   "lat": 32.55234,
+   "lon": -83.67469,
+   "cam": null,
+   "road": ""
   },
   {
-   "name": "Fort Valley Middle School",
-   "lat": 32.569152,
-   "lon": -83.914816,
-   "cam": [
-    32.56919,
-    -83.91587
-   ],
-   "road": "Peggy Dr",
-   "source": "nces-only",
-   "id": 65
-  },
-  {
-   "id": 66,
-   "name": "Peach County High School",
-   "lat": 32.59153,
-   "lon": -83.83971,
-   "cam": [
-    32.58861,
-    -83.83857
-   ],
-   "road": "Peach Parkway",
-   "osm": "w1267862574",
-   "conf": 5,
-   "tags": {
-    "website": "https://www.peachschools.org/1/Home",
-    "operator": "Peach County School District",
-    "wikidata": "Q7157629",
-    "wikipedia": "en:Peach County High School",
-    "operator:type": "government"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "id": 67,
-   "name": "Byron Middle School",
-   "lat": 32.64839,
-   "lon": -83.753,
-   "cam": [
-    32.64698,
-    -83.75365
-   ],
-   "road": "West White Road",
-   "osm": "n633155958",
-   "conf": 1,
-   "tags": {},
-   "source": "nces+osm"
-  },
-  {
-   "id": 68,
-   "name": "Kay Road Elementary",
-   "lat": 32.61719,
-   "lon": -83.76869,
-   "cam": [
-    32.61888,
-    -83.76864
-   ],
-   "road": "Kay Road",
-   "osm": "w969002044",
-   "conf": 4,
-   "tags": {
-    "phone": "+1 478-825-8893",
-    "website": "https://www.peachschools.org/6/Home",
-    "operator": "Peach County School District",
-    "operator:type": "government"
-   },
-   "source": "nces+osm"
-  },
-  {
-   "name": "Peach County Achievement Academy",
-   "lat": 32.567176,
-   "lon": -83.906817,
-   "cam": [
-    32.56715,
-    -83.9055
-   ],
-   "road": "Campus Drive",
-   "source": "nces-only",
-   "id": 69
-  },
-  {
-   "id": 70,
-   "name": "Windsor Academy",
-   "lat": 32.73173,
-   "lon": -83.69939,
-   "cam": [
-    32.73228,
-    -83.69947
-   ],
-   "road": "Jones Road",
-   "osm": "n358709393",
-   "conf": 3,
-   "tags": {
-    "wikidata": "Q8024563"
-   },
-   "source": "osm-private"
-  },
-  {
-   "id": 71,
-   "name": "Mount De Sales Academy",
-   "lat": 32.83431,
-   "lon": -83.6399,
-   "cam": [
-    32.83394,
-    -83.63986
-   ],
-   "road": "Columbus Street",
-   "osm": "n358775998",
-   "conf": 3,
-   "tags": {
-    "wikidata": "Q6924822"
-   },
-   "source": "osm-private"
-  },
-  {
-   "id": 72,
+   "id": 122,
    "name": "Houston County STEM Academy",
-   "lat": 32.59175,
-   "lon": -83.71666,
+   "lat": 32.59087,
+   "lon": -83.71681,
    "cam": [
-    32.59177,
-    -83.71907
+    32.59112,
+    -83.71908
    ],
-   "road": "US 41;GA 11",
-   "osm": "w1464233344",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education",
-    "operator:type": "public",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "osm-private"
+   "road": "US 41;GA 11"
   },
   {
-   "id": 73,
-   "name": "Win Academy",
-   "lat": 32.60192,
-   "lon": -83.61697,
+   "id": 123,
+   "name": "School",
+   "lat": 32.51612,
+   "lon": -83.60852,
    "cam": [
-    32.60076,
-    -83.61557
+    32.5161,
+    -83.60851
    ],
-   "road": "Scott Boulevard",
-   "osm": "w703238650",
-   "conf": 2,
-   "tags": {
-    "operator": "Houston County Board of Education",
-    "operator:type": "public",
-    "operator:wikidata": "Q5916473"
-   },
-   "source": "osm-private"
+   "road": "Pamela Greenway Drive"
   },
   {
-   "id": 74,
+   "id": 124,
+   "name": "School",
+   "lat": 32.51484,
+   "lon": -83.61549,
+   "cam": [
+    32.51509,
+    -83.61587
+   ],
+   "road": "Old Perry Road"
+  },
+  {
+   "id": 125,
+   "name": "School",
+   "lat": 32.51213,
+   "lon": -83.60742,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 126,
+   "name": "Veterans Middle School",
+   "lat": 32.51768,
+   "lon": -83.61238,
+   "cam": [
+    32.51822,
+    -83.61452
+   ],
+   "road": "Old Perry Road"
+  },
+  {
+   "id": 127,
+   "name": "School",
+   "lat": 32.62928,
+   "lon": -83.6881,
+   "cam": [
+    32.62936,
+    -83.68973
+   ],
+   "road": "North Houston Lake Boulevard"
+  },
+  {
+   "id": 128,
+   "name": "Twiggs Academy",
+   "lat": 32.62265,
+   "lon": -83.34489,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 129,
+   "name": "Twiggs County South School",
+   "lat": 32.58765,
+   "lon": -83.37461,
+   "cam": [
+    32.58746,
+    -83.37553
+   ],
+   "road": "Longstreet Road"
+  },
+  {
+   "id": 130,
+   "name": "Twiggs-Wilkinson School",
+   "lat": 32.60182,
+   "lon": -83.24155,
+   "cam": [
+    32.60115,
+    -83.24125
+   ],
+   "road": "US 80;GA 19"
+  },
+  {
+   "id": 131,
+   "name": "Twiggs County High School",
+   "lat": 32.68217,
+   "lon": -83.35813,
+   "cam": [
+    32.68408,
+    -83.35694
+   ],
+   "road": ""
+  },
+  {
+   "id": 132,
+   "name": "Jeffersonville Elementary School",
+   "lat": 32.68503,
+   "lon": -83.36184,
+   "cam": [
+    32.68562,
+    -83.36271
+   ],
+   "road": "Bullard Road"
+  },
+  {
+   "id": 133,
+   "name": "Hubbard High School",
+   "lat": 33.02183,
+   "lon": -83.95358,
+   "cam": [
+    33.02026,
+    -83.95513
+   ],
+   "road": "Old Brent Road"
+  },
+  {
+   "id": 134,
+   "name": "Monroe County Middle School",
+   "lat": 33.03346,
+   "lon": -83.93408,
+   "cam": [
+    33.03337,
+    -83.93382
+   ],
+   "road": "Newton Memorial Drive"
+  },
+  {
+   "id": 135,
+   "name": "Stratford Academy",
+   "lat": 32.86106,
+   "lon": -83.755,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 136,
+   "name": "Howard Middle School",
+   "lat": 32.90463,
+   "lon": -83.77267,
+   "cam": [
+    32.9039,
+    -83.77445
+   ],
+   "road": "Old Forsyth Road"
+  },
+  {
+   "id": 137,
+   "name": "Howard High School",
+   "lat": 32.90323,
+   "lon": -83.77285,
+   "cam": [
+    32.90245,
+    -83.77194
+   ],
+   "road": ""
+  },
+  {
+   "id": 138,
+   "name": "School",
+   "lat": 33.0225,
+   "lon": -83.95629,
+   "cam": [
+    33.02329,
+    -83.95664
+   ],
+   "road": "GA 83"
+  },
+  {
+   "id": 139,
+   "name": "School",
+   "lat": 33.02185,
+   "lon": -83.95326,
+   "cam": [
+    33.02026,
+    -83.95513
+   ],
+   "road": "Old Brent Road"
+  },
+  {
+   "id": 140,
+   "name": "Monroe County Achievement Center",
+   "lat": 33.02588,
+   "lon": -83.92425,
+   "cam": [
+    33.02675,
+    -83.9229
+   ],
+   "road": "Brooklyn Avenue"
+  },
+  {
+   "id": 141,
+   "name": "Monroe Academy",
+   "lat": 33.0259,
+   "lon": -83.92299,
+   "cam": [
+    33.02657,
+    -83.92258
+   ],
+   "road": "Brooklyn Avenue"
+  },
+  {
+   "id": 142,
+   "name": "School",
+   "lat": 33.02636,
+   "lon": -83.93382,
+   "cam": [
+    33.02566,
+    -83.93597
+   ],
+   "road": "Montpelier Avenue"
+  },
+  {
+   "id": 143,
+   "name": "Heritage Elementary School",
+   "lat": 32.84449,
+   "lon": -83.75735,
+   "cam": [
+    32.84528,
+    -83.75533
+   ],
+   "road": "Thomaston Road"
+  },
+  {
+   "id": 144,
+   "name": "Banks School",
+   "lat": 32.82042,
+   "lon": -83.62962,
+   "cam": [
+    32.82122,
+    -83.62993
+   ],
+   "road": "7th Street"
+  },
+  {
+   "id": 145,
+   "name": "Barden School",
+   "lat": 32.78875,
+   "lon": -83.70602,
+   "cam": [
+    32.78868,
+    -83.70769
+   ],
+   "road": "Bloomfield Road"
+  },
+  {
+   "id": 146,
+   "name": "Bernd School",
+   "lat": 32.81403,
+   "lon": -83.56768,
+   "cam": [
+    32.81335,
+    -83.56742
+   ],
+   "road": "Lanier Heights Road"
+  },
+  {
+   "id": 147,
+   "name": "Bruce School",
+   "lat": 32.79875,
+   "lon": -83.65157,
+   "cam": [
+    32.79904,
+    -83.65218
+   ],
+   "road": "Houston Avenue"
+  },
+  {
+   "id": 148,
+   "name": "Carver School",
+   "lat": 32.82736,
+   "lon": -83.63768,
+   "cam": [
+    32.82712,
+    -83.63663
+   ],
+   "road": "2nd Street"
+  },
+  {
+   "id": 149,
+   "name": "Duresville School",
+   "lat": 32.86125,
+   "lon": -83.57629,
+   "cam": [
+    32.86082,
+    -83.57538
+   ],
+   "road": "Millerfield Road"
+  },
+  {
+   "id": 150,
+   "name": "Georgia Academy for the Blind",
+   "lat": 32.84792,
+   "lon": -83.66851,
+   "cam": [
+    32.84711,
+    -83.66915
+   ],
+   "road": "Vineville Avenue"
+  },
+  {
+   "id": 151,
+   "name": "Gresham High School",
+   "lat": 32.83514,
+   "lon": -83.6374,
+   "cam": [
+    32.83562,
+    -83.63726
+   ],
+   "road": "Forsyth Street"
+  },
+  {
+   "id": 152,
+   "name": "Hall School",
+   "lat": 32.86653,
+   "lon": -83.58296,
+   "cam": [
+    32.86571,
+    -83.58291
+   ],
+   "road": "Shurling Drive"
+  },
+  {
+   "id": 153,
+   "name": "Hughes Vocational School",
+   "lat": 32.83569,
+   "lon": -83.63851,
+   "cam": [
+    32.83588,
+    -83.63891
+   ],
+   "road": "Forsyth Street"
+  },
+  {
+   "id": 154,
+   "name": "Lanier High School",
+   "lat": 32.83705,
+   "lon": -83.65679,
+   "cam": [
+    32.83595,
+    -83.65628
+   ],
+   "road": "Napier Avenue"
+  },
+  {
+   "id": 155,
+   "name": "McKibben Lane School",
+   "lat": 32.89153,
+   "lon": -83.69407,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 156,
+   "name": "Neal School",
+   "lat": 32.81042,
+   "lon": -83.65879,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 157,
+   "name": "Riley School",
+   "lat": 32.83319,
+   "lon": -83.69025,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 158,
+   "name": "Rosa Taylor School",
+   "lat": 32.87625,
+   "lon": -83.67796,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 159,
    "name": "Saint Joseph School",
    "lat": 32.83764,
    "lon": -83.63546,
    "cam": [
-    32.83691,
-    -83.63611
+    32.83803,
+    -83.63484
    ],
-   "road": "High Street",
-   "osm": "n358701989",
-   "conf": 2,
-   "tags": {
-    "website": "https://www.sjsmacon.org/"
-   },
-   "source": "osm-private"
+   "road": "Washington Avenue"
   },
   {
-   "id": 75,
-   "name": "Houston County Career Academy",
-   "lat": 32.59543,
-   "lon": -83.65419,
+   "id": 160,
+   "name": "Stephens School",
+   "lat": 32.84125,
+   "lon": -83.68407,
    "cam": [
-    32.59515,
-    -83.65271
+    32.84066,
+    -83.68429
    ],
-   "road": "Deniese Drive",
-   "osm": "w704983191",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Napier Avenue"
   },
   {
-   "id": 76,
-   "name": "Christian Life School",
-   "lat": 32.59764,
-   "lon": -83.60352,
+   "id": 161,
+   "name": "Tattnall Square Academy",
+   "lat": 32.89161,
+   "lon": -83.72096,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 162,
+   "name": "Tinsley School",
+   "lat": 32.86743,
+   "lon": -83.66124,
    "cam": [
-    32.59764,
-    -83.60341
+    32.86745,
+    -83.66224
    ],
-   "road": "Wellborn Road",
-   "osm": "n358775226",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Pierce Avenue"
   },
   {
-   "id": 77,
-   "name": "Rumble Academy of Warner Robins",
-   "lat": 32.61393,
-   "lon": -83.61487,
+   "id": 163,
+   "name": "Unionville School",
+   "lat": 32.82431,
+   "lon": -83.66601,
    "cam": [
-    32.61469,
-    -83.61489
+    32.82597,
+    -83.66617
    ],
-   "road": "Meadowdale Lane",
-   "osm": "n358701641",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Mercer University Drive"
   },
   {
-   "id": 78,
-   "name": "Westside Christian Academy",
-   "lat": 32.6613,
-   "lon": -83.69037,
+   "id": 164,
+   "name": "Werr School",
+   "lat": 32.79097,
+   "lon": -83.65824,
    "cam": [
-    32.66128,
-    -83.68932
+    32.79154,
+    -83.65831
    ],
-   "road": "Simmons Road",
-   "osm": "n1583226623",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Rocky Creek Road"
   },
   {
-   "id": 79,
-   "name": "Evergreen Baptist School",
-   "lat": 32.63764,
-   "lon": -83.61407,
+   "id": 165,
+   "name": "Williams School",
+   "lat": 32.84542,
+   "lon": -83.64685,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 166,
+   "name": "Winship School",
+   "lat": 32.83486,
+   "lon": -83.66185,
    "cam": [
-    32.63761,
-    -83.61481
+    32.83496,
+    -83.66251
    ],
-   "road": "Francis Street",
-   "osm": "n358775262",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Pio Nono Avenue"
   },
   {
-   "id": 80,
-   "name": "Tabor Academy of Northside",
-   "lat": 32.62708,
-   "lon": -83.62851,
+   "id": 167,
+   "name": "Alexander School Number 4",
+   "lat": 32.86292,
+   "lon": -83.68601,
    "cam": [
-    32.62633,
-    -83.62851
+    32.86246,
+    -83.68621
    ],
-   "road": "Green Street",
-   "osm": "n358775428",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Ridge Avenue"
   },
   {
-   "id": 81,
-   "name": "Central Fellowship Academy",
-   "lat": 32.71903,
-   "lon": -83.65352,
+   "id": 168,
+   "name": "Twiggs County North Complex School Number 1",
+   "lat": 32.80708,
+   "lon": -83.47656,
    "cam": [
-    32.71911,
-    -83.65305
+    32.80779,
+    -83.47719
    ],
-   "road": "Cochran Field Road",
-   "osm": "n358775829",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Old Gordon Road"
   },
   {
-   "id": 82,
-   "name": "Central Fellowship Christian Academy",
-   "lat": 32.68903,
-   "lon": -83.63435,
+   "id": 169,
+   "name": "Twiggs County North Complex School Number 2",
+   "lat": 32.76431,
+   "lon": -83.48546,
    "cam": [
-    32.68823,
-    -83.63523
+    32.76382,
+    -83.48437
    ],
-   "road": "Hawkinsville Road",
-   "osm": "n358683102",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Riggins Mill Road"
   },
   {
-   "id": 83,
+   "id": 170,
+   "name": "Appling High School",
+   "lat": 32.86047,
+   "lon": -83.60252,
+   "cam": [
+    32.85957,
+    -83.60253
+   ],
+   "road": "Shurling Drive"
+  },
+  {
+   "id": 171,
+   "name": "Burghard School",
+   "lat": 32.77681,
+   "lon": -83.70685,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 172,
    "name": "Chapel Hill Academy",
    "lat": 32.78153,
    "lon": -83.68018,
-   "cam": [
-    32.78099,
-    -83.68018
-   ],
-   "road": "Chapel Hill Drive",
-   "osm": "n358775789",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "cam": null,
+   "road": ""
   },
   {
-   "id": 84,
+   "id": 173,
+   "name": "Danforth School",
+   "lat": 32.85849,
+   "lon": -83.59999,
+   "cam": [
+    32.85968,
+    -83.60037
+   ],
+   "road": "Shurling Drive"
+  },
+  {
+   "id": 174,
+   "name": "Jessie Rice Elementary School",
+   "lat": 32.79514,
+   "lon": -83.69157,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 175,
+   "name": "Central Georgia Technical College",
+   "lat": 32.81198,
+   "lon": -83.69087,
+   "cam": [
+    32.81221,
+    -83.69091
+   ],
+   "road": "Woodcrest Road"
+  },
+  {
+   "id": 176,
+   "name": "McEvoy Middle School",
+   "lat": 32.80755,
+   "lon": -83.67361,
+   "cam": [
+    32.80602,
+    -83.67372
+   ],
+   "road": "Williamson Road"
+  },
+  {
+   "id": 177,
+   "name": "Minnie Butler School",
+   "lat": 32.85014,
+   "lon": -83.69379,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 178,
+   "name": "Mount De Sales Academy",
+   "lat": 32.83431,
+   "lon": -83.6399,
+   "cam": [
+    32.83407,
+    -83.63799
+   ],
+   "road": "Hemlock Street"
+  },
+  {
+   "id": 179,
    "name": "Saint Peter Claver School",
    "lat": 32.84319,
    "lon": -83.65101,
    "cam": [
-    32.84285,
-    -83.65132
+    32.84292,
+    -83.65143
    ],
-   "road": "Vineville Avenue",
-   "osm": "n358776074",
-   "conf": 1,
-   "tags": {},
-   "source": "osm-private"
+   "road": "Vineville Avenue"
+  },
+  {
+   "id": 180,
+   "name": "Southwest High School",
+   "lat": 32.80764,
+   "lon": -83.67546,
+   "cam": [
+    32.80599,
+    -83.67551
+   ],
+   "road": "Williamson Road"
+  },
+  {
+   "id": 181,
+   "name": "Walter P Jones Elementary School",
+   "lat": 32.86643,
+   "lon": -83.59591,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 182,
+   "name": "Jones County High School",
+   "lat": 32.99269,
+   "lon": -83.53094,
+   "cam": [
+    32.99292,
+    -83.53179
+   ],
+   "road": "Railroad Street"
+  },
+  {
+   "id": 183,
+   "name": "Gray Station Middle School",
+   "lat": 32.9944,
+   "lon": -83.52667,
+   "cam": [
+    32.99555,
+    -83.52528
+   ],
+   "road": "GA 18"
+  },
+  {
+   "id": 184,
+   "name": "Turner Woods Elementary School",
+   "lat": 32.99034,
+   "lon": -83.49497,
+   "cam": [
+    32.99196,
+    -83.49459
+   ],
+   "road": "Willie L. Fluellen Drive"
+  },
+  {
+   "id": 185,
+   "name": "Covenant Academy",
+   "lat": 32.85841,
+   "lon": -83.70494,
+   "cam": [
+    32.85918,
+    -83.705
+   ],
+   "road": "Ayers Road"
+  },
+  {
+   "id": 186,
+   "name": "Lanier Junior High School",
+   "lat": 32.83891,
+   "lon": -83.65842,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 187,
+   "name": "Burke School",
+   "lat": 32.81958,
+   "lon": -83.64527,
+   "cam": [
+    32.82119,
+    -83.64699
+   ],
+   "road": "Jeff Davis Street"
+  },
+  {
+   "id": 188,
+   "name": "Cross Keys Christian Academy",
+   "lat": 32.85274,
+   "lon": -83.58485,
+   "cam": [
+    32.85163,
+    -83.58594
+   ],
+   "road": "Jeffersonville Road"
+  },
+  {
+   "id": 189,
+   "name": "Hutchings Career Center",
+   "lat": 32.85735,
+   "lon": -83.6431,
+   "cam": [
+    32.85614,
+    -83.64524
+   ],
+   "road": "Riverside Drive"
+  },
+  {
+   "id": 190,
+   "name": "Alexander II Elementary School",
+   "lat": 32.83284,
+   "lon": -83.64495,
+   "cam": [
+    32.83347,
+    -83.64509
+   ],
+   "road": "College Street"
+  },
+  {
+   "id": 191,
+   "name": "Hamilton School",
+   "lat": 32.82489,
+   "lon": -83.66169,
+   "cam": [
+    32.8249,
+    -83.66268
+   ],
+   "road": "Pio Nono Avenue"
+  },
+  {
+   "id": 192,
+   "name": "Matilda Hartley Elementary School",
+   "lat": 32.82322,
+   "lon": -83.67924,
+   "cam": [
+    32.82252,
+    -83.67964
+   ],
+   "road": "Anthony Road"
+  },
+  {
+   "id": 193,
+   "name": "Powers School",
+   "lat": 32.82764,
+   "lon": -83.63545,
+   "cam": [
+    32.82812,
+    -83.63579
+   ],
+   "road": "2nd Street"
+  },
+  {
+   "id": 194,
+   "name": "School",
+   "lat": 32.782,
+   "lon": -83.69018,
+   "cam": [
+    32.78137,
+    -83.68857
+   ],
+   "road": "Bloomfield Drive"
+  },
+  {
+   "id": 195,
+   "name": "Vineville Academy",
+   "lat": 32.84468,
+   "lon": -83.65565,
+   "cam": [
+    32.84522,
+    -83.65508
+   ],
+   "road": "Vineville Avenue"
+  },
+  {
+   "id": 196,
+   "name": "Jones County Pre-K",
+   "lat": 32.99762,
+   "lon": -83.53089,
+   "cam": [
+    32.99681,
+    -83.5326
+   ],
+   "road": "Railroad Street"
+  },
+  {
+   "id": 197,
+   "name": "Dames Ferry Elementary School",
+   "lat": 32.98632,
+   "lon": -83.60314,
+   "cam": [
+    32.98737,
+    -83.60364
+   ],
+   "road": "GA 18"
+  },
+  {
+   "id": 198,
+   "name": "Gray Station Middle School",
+   "lat": 32.99461,
+   "lon": -83.52679,
+   "cam": [
+    32.99555,
+    -83.52528
+   ],
+   "road": "GA 18"
+  },
+  {
+   "id": 199,
+   "name": "Clifton Ridge Middle School",
+   "lat": 32.88045,
+   "lon": -83.58177,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 200,
+   "name": "Turner Woods Elementary School",
+   "lat": 32.99124,
+   "lon": -83.49509,
+   "cam": [
+    32.99196,
+    -83.49459
+   ],
+   "road": "Willie L. Fluellen Drive"
+  },
+  {
+   "id": 201,
+   "name": "Wells Elementary School",
+   "lat": 32.89014,
+   "lon": -83.53428,
+   "cam": [
+    32.89077,
+    -83.53501
+   ],
+   "road": "GA 49"
+  },
+  {
+   "id": 202,
+   "name": "Gray Elementary School",
+   "lat": 32.99481,
+   "lon": -83.52128,
+   "cam": [
+    32.9934,
+    -83.52281
+   ],
+   "road": "GA 18"
+  },
+  {
+   "id": 203,
+   "name": "Jones County High School/Pre-K",
+   "lat": 32.99217,
+   "lon": -83.53084,
+   "cam": [
+    32.99187,
+    -83.53164
+   ],
+   "road": "Railroad Street"
+  },
+  {
+   "id": 204,
+   "name": "Veterans Elementary School",
+   "lat": 32.81368,
+   "lon": -83.7148,
+   "cam": [
+    32.81509,
+    -83.71548
+   ],
+   "road": "Eisenhower Parkway"
+  },
+  {
+   "id": 205,
+   "name": "Tattnall Square Academy",
+   "lat": 32.89108,
+   "lon": -83.72195,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 206,
+   "name": "Academy for Classical Education",
+   "lat": 32.93847,
+   "lon": -83.72917,
+   "cam": [
+    32.93684,
+    -83.73015
+   ],
+   "road": "New Forsyth Road"
+  },
+  {
+   "id": 207,
+   "name": "Burdell School",
+   "lat": 32.85324,
+   "lon": -83.61344,
+   "cam": [
+    32.85393,
+    -83.6109
+   ],
+   "road": "Maynard Street"
+  },
+  {
+   "id": 208,
+   "name": "School",
+   "lat": 33.01285,
+   "lon": -83.54369,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 209,
+   "name": "Union Elementary School",
+   "lat": 32.8366,
+   "lon": -83.72308,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 210,
+   "name": "Ingram-Pye Elementary School",
+   "lat": 32.82144,
+   "lon": -83.65265,
+   "cam": [
+    32.81997,
+    -83.65243
+   ],
+   "road": "Anthony Road"
+  },
+  {
+   "id": 211,
+   "name": "H.G. Weaver Middle School",
+   "lat": 32.82509,
+   "lon": -83.74321,
+   "cam": [
+    32.82538,
+    -83.74534
+   ],
+   "road": "Heath Road"
+  },
+  {
+   "id": 212,
+   "name": "Springdale Elementary School",
+   "lat": 32.90493,
+   "lon": -83.71967,
+   "cam": [
+    32.90386,
+    -83.71976
+   ],
+   "road": "Northside Drive"
+  },
+  {
+   "id": 213,
+   "name": "Midway Elementary School",
+   "lat": 33.01854,
+   "lon": -83.22651,
+   "cam": [
+    33.01958,
+    -83.2274
+   ],
+   "road": "Carl Vinson Road"
+  },
+  {
+   "id": 214,
+   "name": "Harrisburg School (Historical)",
+   "lat": 33.04548,
+   "lon": -83.24506,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 215,
+   "name": "Midway Elementary School",
+   "lat": 33.01858,
+   "lon": -83.22632,
+   "cam": [
+    33.01979,
+    -83.22701
+   ],
+   "road": "Carl Vinson Road"
+  },
+  {
+   "id": 216,
+   "name": "Wilkinson County Elementary & Primary School",
+   "lat": 32.81336,
+   "lon": -83.2006,
+   "cam": null,
+   "road": ""
+  },
+  {
+   "id": 217,
+   "name": "Wilkinson County High School & Middle School",
+   "lat": 32.82571,
+   "lon": -83.21439,
+   "cam": [
+    32.82466,
+    -83.21536
+   ],
+   "road": "West Main Street"
   }
  ]
 }

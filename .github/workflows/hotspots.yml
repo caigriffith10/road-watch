@@ -14,10 +14,11 @@ jobs:
         with: { node-version: 20 }
       - run: node scripts/find-hotspots.js
       - run: node scripts/find-schools.js
-      - run: cp hotspots.json schools.json www/ || true
+      - run: node scripts/find-places.js
+      - run: cp hotspots.json schools.json places.json www/ || true
       - name: Commit if changed
         run: |
           git config user.name "hotspot-bot"
           git config user.email "hotspot-bot@users.noreply.github.com"
-          git add hotspots.json schools.json www/hotspots.json www/schools.json
+          git add hotspots.json schools.json places.json www/hotspots.json www/schools.json www/places.json
           git diff --cached --quiet || (git commit -m "Weekly hotspot refresh" && git push)

@@ -345,10 +345,29 @@ async function overpassQuery(q, ms) {
       const res = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: AbortSignal.timeout(ms) });
       if (!res.ok) throw new Error('Overpass HTTP ' + res.status);
-      return await res.json();
+      const j = await res.json();
+      if (j.remark && /error|timed out|out of memory/i.test(j.remark)) throw new Error('Overpass returned a partial result');
+      return j;
     } catch (e) { lastErr = e; }
   }
   throw lastErr;
+}
+// places.json: police, courthouses, bases and mapped cameras baked weekly by scripts/find-places.js. Drawn instantly; Overpass is only
+// used for areas outside it (or if the file is missing), and never blocks the map.
+let placesBox = null;
+const insidePlaces = (lat, lon) => placesBox && lat > placesBox[0] && lat < placesBox[2] && lon > placesBox[1] && lon < placesBox[3];
+const needFetch = (lat, lon) => !insidePlaces(lat, lon) && (!lastFetch || dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000);
+async function loadPlaces() {
+  try {
+    const res = await fetch('places.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if (!(j.features || []).length) return;
+    placesBox = j.box;
+    const clean = j.features.filter(f => !(f.kind === 'police' && NOT_POLICE.test(f.name)));
+    features = mergeSchools(clean.concat(features.filter(f => f.kind !== 'school' && !f.school && !clean.some(c => c.id === f.id)).filter(f => !ZONES.has(f.kind) && f.kind !== 'military' && f.kind !== 'camera')));
+    drawFeatures(); setStatus(summary());
+  } catch (e) {}
 }
 let schoolFeats = [], schoolFetchedAt = 0, schoolFetching = false;
 // Schools + the main roads that pass them -> outline markers and a camera at each end of the zone. Separate request, retried later if it fails.
@@ -368,7 +387,7 @@ async function fetchSchools(bb) {
 async function fetchArea(lat, lon) {
   if (fetching || Date.now() - lastFetchTime < 60000) return;
   fetching = true; lastFetchTime = Date.now();
-  setStatus('Loading OSM data…');
+  if (!features.length) setStatus('Loading map data…'); else setStatus('Updating map data in the background…');
   const dLat = CFG.fetchRadiusKm / 111, dLon = dLat / Math.cos(rad(lat));
   const bb = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(n => n.toFixed(4)).join(',');
   const q = `[out:json][timeout:40];(
@@ -537,7 +556,7 @@ function ensureSchools() {
 }
 function summary() {
   const n = k => features.filter(f => f.kind === k).length;
-  return `${features.filter(f => f.kind === 'camera' && !f.school).length} cameras · ${n('school')} school zones · ${n('military')} military · ${n('police')} police · ${spotsChanged ? hotspots.length + ' cop spots · ' : ''}${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
+  return `${features.filter(f => f.kind === 'camera' && f.school).length} school cameras · ${features.filter(f => f.kind === 'camera' && !f.school).length} mapped cameras · ${n('military')} military · ${n('police')} police · ${spotsChanged ? hotspots.length + ' cop spots · ' : ''}${incidents.filter(i => i.kind === 'crash').length} crashes · ${incidents.filter(i => i.kind === 'closure').length} closures`;
 }
 
 // ---------- Position handling ----------
@@ -567,7 +586,7 @@ function onPosition(lat, lon, gpsHeading, speedMs) {
   pos = { lat, lon, speed: speedMs, t: now };
   if (!sim) { updateDriving(speedMs); setGpsMode(wantMode()); }
   if (document.visibilityState === 'visible') paintPosition();   // battery: no map/DOM work while the screen is off or the app is backgrounded
-  if (!lastFetch || (isActive() && dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000)) fetchArea(lat, lon);
+  if (needFetch(lat, lon)) fetchArea(lat, lon);
   if (!isActive()) {
     document.getElementById('banner').className = 'lvl0'; document.getElementById('threat').textContent = 'Standing by';
     setStatus('Turns on automatically when you start driving');
@@ -778,7 +797,7 @@ function goToMe(lat, lon) {
   userLL = [lat, lon];
   me.setLatLng(userLL); if (!map.hasLayer(me)) me.addTo(map);
   if (follow) map.setView(userLL, Math.max(map.getZoom(), 15), { animate: true });
-  if (!lastFetch || dist(lastFetch.lat, lastFetch.lon, lat, lon) > CFG.refetchKm * 1000) fetchArea(lat, lon); else ensureSchools();   // markers load around you even before the radar is on
+  if (needFetch(lat, lon)) fetchArea(lat, lon); else ensureSchools();   // markers load around you even before the radar is on
 }
 function setFollow(v) {
   follow = v; recenterBtn.hidden = v;
@@ -907,6 +926,7 @@ radarBtn.onclick = () => setRadar(!radarBtn.classList.contains('on'));
   if (cache) { features = cache.features.filter(f => f.kind !== 'fire' && f.kind !== 'hospital' && !(f.kind === 'police' && /probation|parole|records|animal|crime stoppers|evidence/i.test(f.name))); schoolFeats = features.filter(f => f.kind === 'school' || f.school); lastFetch = cache.v === 3 ? cache.lastFetch : null; drawFeatures(); }   // older caches still draw; a refresh is forced
   document.getElementById('threat').textContent = 'Radar off';
   setStatus(summary());
+  loadPlaces();
   loadHotspots();
   loadSchools();
   // Google-Maps style: open centered on you, following; panning away shows the recenter button.
