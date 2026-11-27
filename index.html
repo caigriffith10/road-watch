@@ -358,7 +358,7 @@ async function fetchSchools(bb) {
   try {
     const json = await overpassQuery(q, 60000);
     schoolFeats = parseOverpass(json.elements.map(e => e.center ? Object.assign({}, e, { geometry: [{ lat: e.center.lat, lon: e.center.lon }] }) : e));
-    features = features.filter(f => f.kind !== 'school' && !f.school).concat(schoolFeats);
+    features = mergeSchools(features);
     store.set('rw_cache', { v: 3, lastFetch, features });
     drawFeatures(); setStatus(summary());
   } catch (e) { schoolFetchedAt = 0; }   // try again on the next refresh
@@ -381,7 +381,7 @@ async function fetchArea(lat, lon) {
   );out geom;`;
   try {
     const json = await overpassQuery(q, 45000);
-    features = parseOverpass(json.elements).concat(schoolFeats);   // schools arrive separately so a slow query can't block these
+    features = mergeSchools(parseOverpass(json.elements));   // schools arrive separately so a slow query can't block these
     lastFetch = { lat, lon };
     store.set('rw_cache', { v: 3, lastFetch, features });
     drawFeatures(); drawHotspots();
@@ -396,7 +396,11 @@ const ZONE_TAGS = { police: 'police', courthouse: 'courthouse' };
 // Schools matching these get cameras labeled "city-confirmed"; every other school's cameras are estimated.
 const NOT_POLICE = /probation|parole|records|animal|crime stoppers|evidence/i;   // OSM mislabels these as police
 const KNOWN_CAM_SCHOOLS = [/warner robins high/i, /lake joy (elementary|primary)/i, /northside high/i, /huntington middle/i,
-  /matt arthur/i, /perry high/i, /morningside elementary/i, /tucker elementary/i, /houston county high/i, /eagle springs elementary/i];
+  /matt(hew)? arthur/i, /perry high/i, /morningside elementary/i, /tucker elementary/i, /houston county high/i, /eagle springs elementary/i,
+  // Macon-Bibb County schools with active enforcement (41NBC, May 2025):
+  /classical education/i, /ballard.?hudson/i, /ingram.?pye/i, /bernd elementary/i, /hartley elementary/i, /heritage elementary/i, /heard (elementary|school)/i,
+  /northeast high/i, /appling middle/i, /rutland (middle|high)/i, /sonny carter/i, /southwest high/i, /springdale elementary/i, /vineville academy/i,
+  /weaver middle/i, /westside high/i, /windsor academy/i];
 const BYRON = [32.653, -83.745];   // Byron's White Road school zone has city cameras
 // One camera per school zone: on the nearest main road in front of the school, or at the school itself when roads aren't known.
 function makeSchoolCam(sc, spot) {
@@ -492,25 +496,33 @@ async function fetchIncidents(lat, lon) {
   } catch (err) { setStatus('Traffic load failed: ' + err.message); }
   finally { incFetching = false; }
 }
+// Exactly one camera per school. A school camera is only skipped when a real mapped speed camera is already within 120 m (that one covers it).
+function mergeSchools(base) {
+  const out = base.filter(f => f.kind !== 'school' && !f.school);
+  const real = out.filter(f => f.kind === 'camera');
+  const keep = schoolFeats.filter(f => f.kind === 'school' || !real.some(c => dist(c.lat, c.lon, f.lat, f.lon) < 120));
+  return out.concat(keep);
+}
 // schools.json: every school plus its camera spot, resolved weekly by scripts/find-schools.js. Instant, works offline, no Overpass needed.
 let schoolsFileLoaded = false;
 async function loadSchools() {
   try {
-    const c = store.get('rw_schools1', null);
+    const c = store.get('rw_schools2', null);
     let items = c && Date.now() - c.at < 864e5 ? c.items : null;
     if (!items) {
       const res = await fetch('schools.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       items = (await res.json()).items || [];
-      store.set('rw_schools1', { at: Date.now(), items });
+      store.set('rw_schools2', { at: Date.now(), items });
     }
     if (items.length) {
       schoolFeats = [];
       for (const it of items) {
         const sc = { id: 'k' + it.id, kind: 'school', lat: it.lat, lon: it.lon, name: it.name || 'School', road: it.road || '', unverified: !!it.unverified };
-        schoolFeats.push(sc, makeSchoolCam(sc, it.cam ? { lat: it.cam[0], lon: it.cam[1], road: it.road || '' } : null));
+        schoolFeats.push(sc);
+        if (!it.nocam) schoolFeats.push(makeSchoolCam(sc, it.cam ? { lat: it.cam[0], lon: it.cam[1], road: it.road || '' } : null));
       }
-      features = features.filter(f => f.kind !== 'school' && !f.school).concat(schoolFeats);
+      features = mergeSchools(features);
       drawFeatures(); setStatus(summary());
     }
   } catch (e) {}

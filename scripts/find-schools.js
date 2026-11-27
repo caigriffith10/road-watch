@@ -57,10 +57,19 @@ async function frontage(sc) {
   return c ? { lat: c.location[1], lon: c.location[0], road: c.name || sc.addrRoad || '' } : null;
 }
 
+// Federal directory of public schools (NCES CCD 2023-24 via the Urban Institute API): official names, coordinates, open/closed status.
+async function loadNces() {
+  const j = await getJson('https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=13&per_page=3000', 2);
+  if (!j || !j.results) return null;
+  return j.results.filter(x => x.latitude > 32.3 && x.latitude < 33.0 && x.longitude > -84.1 && x.longitude < -83.2)   // a bit wider than the search area so edge schools still match
+    .map(x => ({ name: x.school_name, lat: x.latitude, lon: x.longitude, status: x.school_status, street: x.street_location }));
+}
+
 (async () => {
   const [s, w, n, e] = process.env.BBOX ? process.env.BBOX.split(',').map(Number) : REGION;
   const found = new Map();
-  if (process.env.RESNAP) for (const it of JSON.parse(fs.readFileSync('schools.json', 'utf8')).items) found.set('r' + it.id, { id: 'r' + it.id, name: it.name === 'School' ? '' : it.name, lat: it.lat, lon: it.lon, addrRoad: it.road || '' });
+  if (process.env.RAW) { /* items come from the raw file below */ }
+  else if (process.env.RESNAP) for (const it of JSON.parse(fs.readFileSync('schools.json', 'utf8')).items) found.set('r' + it.id, { id: 'r' + it.id, name: it.name === 'School' ? '' : it.name, lat: it.lat, lon: it.lon, addrRoad: it.road || '' });
   else for (let la = s; la < n; la += TILE) for (let lo = w; lo < e; lo += TILE) {
     const vb = `${lo.toFixed(4)},${(la + TILE).toFixed(4)},${(lo + TILE).toFixed(4)},${la.toFixed(4)}`;   // west,north,east,south
     const j = await getJson(`https://nominatim.openstreetmap.org/search?q=school&viewbox=${vb}&bounded=1&limit=50&format=jsonv2&addressdetails=1&extratags=1`);
@@ -82,15 +91,26 @@ async function frontage(sc) {
   schools = schools.sort((a, b) => b.conf - a.conf).filter((x, i, arr) => !arr.slice(0, i).some(o => o.name && o.name === x.name && mDist(o.lat, o.lon, x.lat, x.lon) < 500));
   // A junk "Elem School" style duplicate right next to a properly named school.
   schools = schools.filter(x => !(x.name && x.name.length < 12 && schools.some(o => o !== x && o.name && o.name !== x.name && mDist(o.lat, o.lon, x.lat, x.lon) < 60)));
-  const items = [];
-  for (const sc of schools) {
+  const items = process.env.RAW ? JSON.parse(fs.readFileSync(process.env.RAW, 'utf8')).items : [];
+  for (const sc of (process.env.RAW ? [] : schools)) {
     const pick = await frontage(sc);
     items.push({ id: items.length + 1, name: sc.name || 'School', lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5),
       cam: pick ? [+pick.lat.toFixed(5), +pick.lon.toFixed(5)] : null, road: pick ? pick.road : (sc.addrRoad || ''), osm: sc.id, conf: sc.conf ?? null,
       tags: sc.extra ? Object.fromEntries(Object.entries(sc.extra).filter(([k]) => /website|phone|operator|isced|wikidata|wikipedia|start_date|old_name|opening|school/.test(k))) : undefined });
     process.stdout.write(items.length + '/' + schools.length + ' ');
   }
-  const clean = require('./schools-filter').finalize(items);
+  const F = require('./schools-filter');
+  const nces = await loadNces();
+  let clean;
+  if (nces && nces.length) {
+    const merged = F.reconcile(items, nces);
+    for (const it of merged) if (!it.cam) {   // schools only the federal list had: find their street frontage too
+      const pick = await frontage({ lat: it.lat, lon: it.lon, addrRoad: it.road });
+      if (pick) { it.cam = [+pick.lat.toFixed(5), +pick.lon.toFixed(5)]; it.road = pick.road || it.road; }
+    }
+    clean = merged;
+    console.log('NCES reconcile:', nces.length, 'directory schools in region,', merged.filter(m => m.source === 'nces-only').length, 'added from directory,', merged.filter(m => m.source === 'osm-private').length, 'private kept');
+  } else { clean = F.finalize(items); console.log('NCES directory unavailable; used fallback filter'); }
   fs.writeFileSync('schools.json', JSON.stringify({ generated: new Date().toISOString(), source: 'OpenStreetMap via Nominatim + OSRM', items: clean }, null, 1));
   console.log('\nwrote', items.length, 'schools,', items.filter(i => !i.cam).length, 'without a road match');
 })().catch(e => { console.error(e); process.exit(1); });
