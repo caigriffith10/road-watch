@@ -28,8 +28,20 @@ private func tint(_ kind: String, _ tier: Int) -> Color {
 private struct OKButton: View {
     var body: some View {
         if #available(iOS 17.0, *) {
-            Button(intent: DismissAlertIntent()) { Text("OK").font(.subheadline.bold()).padding(.horizontal, 14).padding(.vertical, 6) }
-                .buttonStyle(.borderedProminent).tint(.white).foregroundColor(.black)
+            // Fixed-size capsule: a bordered-prominent button gets squeezed into a vertical "O/K" circle when the
+            // title / detail text is long (military bases), so size it explicitly and forbid wrapping.
+            Button(intent: DismissAlertIntent()) {
+                Text("OK")
+                    .font(.subheadline.bold())
+                    .lineLimit(1)
+                    .fixedSize()
+                    .foregroundColor(.black)
+                    .padding(.horizontal, 14).padding(.vertical, 6)
+                    .background(Capsule().fill(Color.white))
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .layoutPriority(2)
         }
     }
 }
@@ -57,7 +69,7 @@ struct RoadWatchLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RoadWatchAttributes.self) { context in
             // Lock Screen / banner presentation. Everything is inset and shrinks to fit so nothing pokes out of the rounded bubble.
-            HStack(spacing: 10) {
+            HStack(spacing: 12) {
                 Image(systemName: symbol(context.state.kind))
                     .font(.title2)
                     .frame(width: 30)
@@ -82,8 +94,8 @@ struct RoadWatchLiveActivity: Widget {
                     .frame(minWidth: 38)
                 }
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
             .activityBackgroundTint(Color.black.opacity(0.85))
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
