@@ -826,8 +826,18 @@ function placeAlerts() {
   const b = document.getElementById('banner');
   const bottom = b.hidden ? (parseFloat(getComputedStyle(b).top) || 10) : b.getBoundingClientRect().bottom;
   alertsEl.style.top = Math.round(bottom + 10) + 'px';
+  fitSheet();
+}
+// With Settings open, the sheet starts just below the warning stack instead of sitting underneath it.
+function fitSheet() {
+  const sheet = document.getElementById('sheet'), set = document.getElementById('settings');
+  if (!sheet || !set || set.hidden) return;
+  if (!alertsEl.querySelector('.card')) { sheet.style.maxHeight = ''; return; }
+  const bottom = alertsEl.getBoundingClientRect().bottom;
+  sheet.style.maxHeight = Math.max(160, Math.floor(innerHeight - bottom - 10)) + 'px';
 }
 new ResizeObserver(placeAlerts).observe(document.getElementById('banner'));
+new ResizeObserver(fitSheet).observe(alertsEl);
 addEventListener('resize', placeAlerts);
 function showCard(title, body, kind, tier, id) {
   alertsEl.querySelectorAll('.card').forEach(c => { if (c.dataset.id === id) c.remove(); });
@@ -892,7 +902,7 @@ function setFollow(v) {
 }
 recenterBtn.onclick = () => setFollow(true);
 const setEl = document.getElementById('settings');
-document.getElementById('setBtn').onclick = () => setEl.hidden = false;
+document.getElementById('setBtn').onclick = () => { setEl.hidden = false; placeAlerts(); };
 document.getElementById('closeSet').onclick = () => setEl.hidden = true;
 setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
 setEl.querySelectorAll('input[data-k]').forEach(i => {
