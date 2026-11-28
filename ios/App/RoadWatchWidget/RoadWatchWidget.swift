@@ -88,31 +88,30 @@ struct RoadWatchLiveActivity: Widget {
             .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) {
-                    Image(systemName: symbol(context.state.kind))
-                        .font(.title2)
-                        .foregroundColor(tint(context.state.kind, context.state.tier))
-                        .padding(.leading, 6)
-                }
-                DynamicIslandExpandedRegion(.trailing) {
-                    if showsSpeed(context.state.kind) {
-                        Text("\(context.state.speedMph) mph").font(.headline.monospacedDigit())
-                            .lineLimit(1).minimumScaleFactor(0.7).padding(.trailing, 6)
-                    }
-                }
+                // One aligned row (icon | title + detail | OK / speed) so nothing floats at a different height.
                 DynamicIslandExpandedRegion(.center) {
-                    Text(context.state.title).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        if !context.state.detail.isEmpty {
-                            Text(context.state.detail).font(.subheadline).foregroundColor(.secondary)
+                    HStack(spacing: 12) {
+                        Image(systemName: symbol(context.state.kind))
+                            .font(.title2)
+                            .frame(width: 30)
+                            .foregroundColor(tint(context.state.kind, context.state.tier))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(context.state.title).font(.headline).foregroundColor(.white)
                                 .lineLimit(1).minimumScaleFactor(0.7)
+                            if !context.state.detail.isEmpty {
+                                Text(context.state.detail).font(.subheadline).foregroundColor(.white.opacity(0.7))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
                         }
+                        .layoutPriority(1)
                         Spacer(minLength: 4)
                         if context.state.tier > 0 { OKButton() }
+                        if showsSpeed(context.state.kind) {
+                            Text("\(context.state.speedMph)").font(.title3.bold().monospacedDigit()).foregroundColor(.white)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                        }
                     }
-                    .padding(.horizontal, 10).padding(.bottom, 6)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
                 }
             } compactLeading: {
                 Image(systemName: symbol(context.state.kind))
