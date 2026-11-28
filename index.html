@@ -93,6 +93,7 @@
   .card.mini .cb { display: none; }
   .card.mini .ok { grid-row: 1; min-height: 34px; padding: 4px 14px; font-size: 13px; border-radius: 9px; }
   .card.hid { display: none; }
+  .card.stacked { margin-bottom: 7px; box-shadow: 0 5px 0 -2px #0d1117, 0 6px 0 -1px #30363d, 0 11px 0 -5px #0d1117, 0 12px 0 -4px #30363d; }
   .more { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 10px 4px 12px;
     background: var(--panel); border: 1px solid #30363d; border-radius: 11px; font-size: 13px; color: var(--muted); }
   .more button { min-height: 34px; padding: 4px 12px; font-size: 13px; border-radius: 9px; }
@@ -848,33 +849,35 @@ function fitSheet() {
 new ResizeObserver(placeAlerts).observe(document.getElementById('banner'));
 new ResizeObserver(fitSheet).observe(alertsEl);
 addEventListener('resize', placeAlerts);
-// Neat stack: the most urgent warning is a full card, the next few are slim one-line rows, the rest collapse into "+N more".
-const MAX_MINI = 3;
+// Neat stack: one card per kind of warning. Several of the same warning (e.g. 6 speed cameras ahead) collapse into the nearest/newest one
+// with "+N more like this"; OK on that card clears the whole group. Most urgent kinds first.
 function restack() {
   const cards = [...alertsEl.querySelectorAll('.card')];
-  cards.sort((a, b) => (+b.dataset.tier - +a.dataset.tier) || (+b.dataset.seq - +a.dataset.seq));   // most urgent first, newest first among equals
-  let more = alertsEl.querySelector('.more');
-  cards.forEach((c, i) => {
-    alertsEl.appendChild(c);
-    c.classList.toggle('mini', i > 0);
-    c.classList.toggle('hid', i > MAX_MINI);
-  });
-  const extra = Math.max(0, cards.length - 1 - MAX_MINI);
-  if (extra > 0) {
-    if (!more) {
-      more = document.createElement('div'); more.className = 'more';
-      more.innerHTML = '<span></span><button>Clear all</button>';
-      more.querySelector('button').onclick = () => dismissAllAlerts();
-    }
-    more.querySelector('span').textContent = '+' + extra + ' more warning' + (extra > 1 ? 's' : '');
-    alertsEl.appendChild(more);
-  } else if (more) more.remove();
+  const groups = new Map();
+  for (const c of cards) {
+    const key = c.querySelector('.ct').textContent;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(c);
+  }
+  const list = [...groups.values()].map(g => {
+    g.sort((x, y) => +y.dataset.seq - +x.dataset.seq);   // newest first = the one shown
+    return g;
+  }).sort((x, y) => (+y[0].dataset.tier - +x[0].dataset.tier) || (+y[0].dataset.seq - +x[0].dataset.seq));
+  for (const g of list) {
+    const lead = g[0];
+    alertsEl.appendChild(lead);
+    g.forEach((c, i) => { c.classList.remove('mini'); c.classList.toggle('hid', i > 0); });
+    lead.classList.toggle('stacked', g.length > 1);
+    lead.querySelector('.cb').textContent = lead.dataset.body + (g.length > 1 ? '  ·  +' + (g.length - 1) + ' more like this' : '');
+    lead.querySelector('.ok').onclick = () => g.forEach(c => dismissCard(c, c.dataset.id));
+  }
+  const more = alertsEl.querySelector('.more'); if (more) more.remove();
 }
 let cardSeq = 0;
 function showCard(title, body, kind, tier, id) {
   alertsEl.querySelectorAll('.card').forEach(c => { if (c.dataset.id === id) c.remove(); });
   const c = document.createElement('div');
-  c.className = 'card ' + kind + ' t' + tier; c.dataset.id = id; c.dataset.tier = tier; c.dataset.seq = ++cardSeq;
+  c.className = 'card ' + kind + ' t' + tier; c.dataset.id = id; c.dataset.tier = tier; c.dataset.seq = ++cardSeq; c.dataset.body = body;
   c.setAttribute('role', 'alert');
   c.innerHTML = '<div class="ct"></div><div class="cb"></div><button class="ok">OK</button>';
   c.querySelector('.ct').textContent = title; c.querySelector('.cb').textContent = body;
