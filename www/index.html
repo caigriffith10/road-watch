@@ -88,6 +88,14 @@
   .card.military .ct { color: var(--danger); font-size: 22px; }
   .card .cb { grid-column: 1; color: var(--muted); font-size: 13px; }
   .card .ok { grid-row: 1 / span 2; grid-column: 2; padding: 12px 22px; background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .card.mini { padding: 4px 10px; border-width: 1.5px; border-radius: 11px; gap: 0 10px; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .card.mini .ct { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card.mini .cb { display: none; }
+  .card.mini .ok { grid-row: 1; min-height: 34px; padding: 4px 14px; font-size: 13px; border-radius: 9px; }
+  .card.hid { display: none; }
+  .more { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 10px 4px 12px;
+    background: var(--panel); border: 1px solid #30363d; border-radius: 11px; font-size: 13px; color: var(--muted); }
+  .more button { min-height: 34px; padding: 4px 12px; font-size: 13px; border-radius: 9px; }
   #flash { display: none; position: fixed; inset: 0; pointer-events: none; z-index: 1500; background: var(--danger); opacity: 0; }
   #flash.go { animation: flash .35s ease-in-out 6; }
   @keyframes flash { 50% { opacity: .55; } }
@@ -819,6 +827,7 @@ function dismissCard(card, id) {
   stopNoise();
   if (id) dismissed.add(id);
   if (card) card.remove();
+  restack();
   laPush(laStateNow({ title: 'All clear', kind: 'clear' }));   // warning is dismissed: the Live Activity goes back to calm
 }
 // Keep the warning stack pinned just below the top bar, whatever height the bar is (one or two text lines, notch, Dynamic Island).
@@ -839,15 +848,39 @@ function fitSheet() {
 new ResizeObserver(placeAlerts).observe(document.getElementById('banner'));
 new ResizeObserver(fitSheet).observe(alertsEl);
 addEventListener('resize', placeAlerts);
+// Neat stack: the most urgent warning is a full card, the next few are slim one-line rows, the rest collapse into "+N more".
+const MAX_MINI = 3;
+function restack() {
+  const cards = [...alertsEl.querySelectorAll('.card')];
+  cards.sort((a, b) => (+b.dataset.tier - +a.dataset.tier) || (+b.dataset.seq - +a.dataset.seq));   // most urgent first, newest first among equals
+  let more = alertsEl.querySelector('.more');
+  cards.forEach((c, i) => {
+    alertsEl.appendChild(c);
+    c.classList.toggle('mini', i > 0);
+    c.classList.toggle('hid', i > MAX_MINI);
+  });
+  const extra = Math.max(0, cards.length - 1 - MAX_MINI);
+  if (extra > 0) {
+    if (!more) {
+      more = document.createElement('div'); more.className = 'more';
+      more.innerHTML = '<span></span><button>Clear all</button>';
+      more.querySelector('button').onclick = () => dismissAllAlerts();
+    }
+    more.querySelector('span').textContent = '+' + extra + ' more warning' + (extra > 1 ? 's' : '');
+    alertsEl.appendChild(more);
+  } else if (more) more.remove();
+}
+let cardSeq = 0;
 function showCard(title, body, kind, tier, id) {
   alertsEl.querySelectorAll('.card').forEach(c => { if (c.dataset.id === id) c.remove(); });
   const c = document.createElement('div');
-  c.className = 'card ' + kind + ' t' + tier; c.dataset.id = id;
+  c.className = 'card ' + kind + ' t' + tier; c.dataset.id = id; c.dataset.tier = tier; c.dataset.seq = ++cardSeq;
   c.setAttribute('role', 'alert');
   c.innerHTML = '<div class="ct"></div><div class="cb"></div><button class="ok">OK</button>';
   c.querySelector('.ct').textContent = title; c.querySelector('.cb').textContent = body;
   c.querySelector('.ok').onclick = () => dismissCard(c, id);
   alertsEl.appendChild(c);
+  restack();
   placeAlerts();
 }
 function alertUser(tier, label, kind, id, d, always) {
