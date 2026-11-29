@@ -4,10 +4,12 @@ import WidgetKit
 
 @main
 struct RoadWatchWidgetBundle: WidgetBundle {
-    var body: some Widget { RoadWatchLiveActivity() }
+    @WidgetBundleBuilder var body: some Widget {
+        if #available(iOS 18.0, *) { RoadWatchLiveActivitySmall() } else { RoadWatchLiveActivity() }
+    }
 }
 
-private func tint(_ kind: String, _ tier: Int) -> Color {
+private func alertTint(_ kind: String, _ tier: Int) -> Color {
     if kind == "radaroff" { return .gray }
     if tier == 0 { return Color(red: 0.25, green: 0.73, blue: 0.31) }   // all clear green
     switch kind {
@@ -97,7 +99,7 @@ private struct RoadWatchLockView: View {
         HStack(alignment: .center, spacing: 6) {
             Image(systemName: symbol(state.kind))
                 .font(.headline)
-                .foregroundColor(tint(state.kind, state.tier))
+                .foregroundColor(alertTint(state.kind, state.tier))
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.title).font(.headline).foregroundColor(.white)
                     .lineLimit(2).minimumScaleFactor(0.6)
@@ -124,7 +126,7 @@ private struct RoadWatchLockView: View {
             Image(systemName: symbol(state.kind))
                 .font(.title2)
                 .frame(width: 30)
-                .foregroundColor(tint(state.kind, state.tier))
+                .foregroundColor(alertTint(state.kind, state.tier))
             VStack(alignment: .leading, spacing: 2) {
                 Text(state.title).font(.headline).foregroundColor(.white)
                     .lineLimit(2).minimumScaleFactor(0.7)
@@ -152,24 +154,18 @@ private struct RoadWatchLockView: View {
     }
 }
 
-extension WidgetConfiguration {
-    // iOS 18+: also offer the Live Activity to Apple Watch and CarPlay in the small layout.
-    @WidgetConfigurationBuilder
-    func withSmallFamily() -> some WidgetConfiguration {
-        if #available(iOS 18.0, *) {
-            self.supplementalActivityFamilies([.small])
-        } else {
-            self
-        }
+@available(iOS 18.0, *)
+struct RoadWatchLiveActivitySmall: Widget {
+    var body: some WidgetConfiguration {
+        roadWatchConfig().supplementalActivityFamilies([.small])   // also show on Apple Watch + CarPlay
     }
 }
 
 struct RoadWatchLiveActivity: Widget {
-    var body: some WidgetConfiguration {
-        config.withSmallFamily()
-    }
+    var body: some WidgetConfiguration { roadWatchConfig() }
+}
 
-    private var config: some WidgetConfiguration {
+private func roadWatchConfig() -> some WidgetConfiguration {
         ActivityConfiguration(for: RoadWatchAttributes.self) { context in
             RoadWatchLockView(state: context.state)
         } dynamicIsland: { context in
@@ -180,7 +176,7 @@ struct RoadWatchLiveActivity: Widget {
                         Image(systemName: symbol(context.state.kind))
                             .font(.title2)
                             .frame(width: 30)
-                            .foregroundColor(tint(context.state.kind, context.state.tier))
+                            .foregroundColor(alertTint(context.state.kind, context.state.tier))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(context.state.title).font(.headline).foregroundColor(.white)
                                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -201,17 +197,16 @@ struct RoadWatchLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image(systemName: symbol(context.state.kind))
-                    .foregroundColor(tint(context.state.kind, context.state.tier))
+                    .foregroundColor(alertTint(context.state.kind, context.state.tier))
             } compactTrailing: {
                 Text(context.state.tier > 0 ? (compactDistance(context.state.detail) ?? "!") : showsSpeed(context.state.kind) ? "\(context.state.speedMph)" : (context.state.kind == "radar" ? "ON" : "OFF"))
                     .font(.caption.bold().monospacedDigit())
                     .lineLimit(1).minimumScaleFactor(0.6)
-                    .foregroundColor(tint(context.state.kind, context.state.tier))
+                    .foregroundColor(alertTint(context.state.kind, context.state.tier))
             } minimal: {
                 Image(systemName: symbol(context.state.kind))
-                    .foregroundColor(tint(context.state.kind, context.state.tier))
+                    .foregroundColor(alertTint(context.state.kind, context.state.tier))
             }
-            .keylineTint(tint(context.state.kind, context.state.tier))
+            .keylineTint(alertTint(context.state.kind, context.state.tier))
         }
-    }
 }
