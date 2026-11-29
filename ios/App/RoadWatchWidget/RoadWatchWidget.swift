@@ -73,39 +73,105 @@ private func compactDistance(_ detail: String) -> String? {
 
 private func showsSpeed(_ kind: String) -> Bool { kind != "radar" && kind != "radaroff" }
 
-struct RoadWatchLiveActivity: Widget {
-    var body: some WidgetConfiguration {
-        ActivityConfiguration(for: RoadWatchAttributes.self) { context in
-            // Lock Screen / banner presentation. Everything is inset and shrinks to fit so nothing pokes out of the rounded bubble.
-            HStack(spacing: 12) {
-                Image(systemName: symbol(context.state.kind))
-                    .font(.title2)
-                    .frame(width: 30)
-                    .foregroundColor(tint(context.state.kind, context.state.tier))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(context.state.title).font(.headline).foregroundColor(.white)
-                        .lineLimit(2).minimumScaleFactor(0.7)
-                    if !context.state.detail.isEmpty {
-                        Text(context.state.detail).font(.footnote).foregroundColor(.white.opacity(0.7))
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                }
-                .layoutPriority(1)
-                Spacer(minLength: 4)
-                if context.state.tier > 0 { OKButton() }
-                if showsSpeed(context.state.kind) {
-                    VStack(spacing: 0) {
-                        Text("\(context.state.speedMph)").font(.title3.bold().monospacedDigit()).foregroundColor(.white)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                        Text("MPH").font(.caption2).foregroundColor(.white.opacity(0.6))
-                    }
-                    .frame(minWidth: 38)
+// Lock Screen / banner (iOS), plus the Apple Watch Smart Stack and CarPlay (iOS 18 "small" family).
+// Those two used to fall back to the compact Dynamic Island pill: just an icon and a distance.
+// The small family gets the full alert: icon, alert name, road / distance detail and speed.
+// Watch and CarPlay don't allow buttons, so the OK button only appears on the phone.
+private struct RoadWatchLockView: View {
+    let state: RoadWatchAttributes.ContentState
+
+    var body: some View {
+        if #available(iOS 18.0, *) { FamilyPicker(content: self) } else { full }
+    }
+
+    @available(iOS 18.0, *)
+    private struct FamilyPicker: View {
+        let content: RoadWatchLockView
+        @Environment(\.activityFamily) private var family
+        var body: some View {
+            if family == .small { content.small } else { content.full }
+        }
+    }
+
+    fileprivate var small: some View {
+        HStack(alignment: .center, spacing: 6) {
+            Image(systemName: symbol(state.kind))
+                .font(.headline)
+                .foregroundColor(tint(state.kind, state.tier))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.title).font(.headline).foregroundColor(.white)
+                    .lineLimit(2).minimumScaleFactor(0.6)
+                if !state.detail.isEmpty {
+                    Text(state.detail).font(.caption2).foregroundColor(.white.opacity(0.75))
+                        .lineLimit(2).minimumScaleFactor(0.6)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 16)
-            .activityBackgroundTint(Color.black.opacity(0.85))
-            .activitySystemActionForegroundColor(.white)
+            Spacer(minLength: 0)
+            if showsSpeed(state.kind) {
+                VStack(spacing: 0) {
+                    Text("\(state.speedMph)").font(.subheadline.bold().monospacedDigit()).foregroundColor(.white)
+                    Text("MPH").font(.system(size: 8)).foregroundColor(.white.opacity(0.6))
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .activityBackgroundTint(Color.black.opacity(0.85))
+        .activitySystemActionForegroundColor(.white)
+    }
+
+    fileprivate var full: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol(state.kind))
+                .font(.title2)
+                .frame(width: 30)
+                .foregroundColor(tint(state.kind, state.tier))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(state.title).font(.headline).foregroundColor(.white)
+                    .lineLimit(2).minimumScaleFactor(0.7)
+                if !state.detail.isEmpty {
+                    Text(state.detail).font(.footnote).foregroundColor(.white.opacity(0.7))
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+            }
+            .layoutPriority(1)
+            Spacer(minLength: 4)
+            if state.tier > 0 { OKButton() }
+            if showsSpeed(state.kind) {
+                VStack(spacing: 0) {
+                    Text("\(state.speedMph)").font(.title3.bold().monospacedDigit()).foregroundColor(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Text("MPH").font(.caption2).foregroundColor(.white.opacity(0.6))
+                }
+                .frame(minWidth: 38)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .activityBackgroundTint(Color.black.opacity(0.85))
+        .activitySystemActionForegroundColor(.white)
+    }
+}
+
+extension WidgetConfiguration {
+    // iOS 18+: also offer the Live Activity to Apple Watch and CarPlay in the small layout.
+    @WidgetConfigurationBuilder
+    func withSmallFamily() -> some WidgetConfiguration {
+        if #available(iOS 18.0, *) {
+            self.supplementalActivityFamilies([.small])
+        } else {
+            self
+        }
+    }
+}
+
+struct RoadWatchLiveActivity: Widget {
+    var body: some WidgetConfiguration {
+        config.withSmallFamily()
+    }
+
+    private var config: some WidgetConfiguration {
+        ActivityConfiguration(for: RoadWatchAttributes.self) { context in
+            RoadWatchLockView(state: context.state)
         } dynamicIsland: { context in
             DynamicIsland {
                 // One aligned row (icon | title + detail | OK / speed) so nothing floats at a different height.
