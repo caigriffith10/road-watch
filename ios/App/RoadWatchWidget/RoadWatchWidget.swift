@@ -63,6 +63,14 @@ private func symbol(_ kind: String) -> String {
     }
 }
 
+// Compact Dynamic Island (collapsed pill): a lone "!" floats far from the icon and looks like an error.
+// Show the distance instead ("0.3mi", pulled from the detail line), falling back to "!" only if there isn't one.
+private func compactDistance(_ detail: String) -> String? {
+    guard let last = detail.split(separator: "·").last?.trimmingCharacters(in: .whitespaces),
+          last.first?.isNumber == true else { return nil }
+    return last.replacingOccurrences(of: " ", with: "")
+}
+
 private func showsSpeed(_ kind: String) -> Bool { kind != "radar" && kind != "radaroff" }
 
 struct RoadWatchLiveActivity: Widget {
@@ -129,8 +137,9 @@ struct RoadWatchLiveActivity: Widget {
                 Image(systemName: symbol(context.state.kind))
                     .foregroundColor(tint(context.state.kind, context.state.tier))
             } compactTrailing: {
-                Text(context.state.tier > 0 ? "!" : showsSpeed(context.state.kind) ? "\(context.state.speedMph)" : (context.state.kind == "radar" ? "ON" : "OFF"))
+                Text(context.state.tier > 0 ? (compactDistance(context.state.detail) ?? "!") : showsSpeed(context.state.kind) ? "\(context.state.speedMph)" : (context.state.kind == "radar" ? "ON" : "OFF"))
                     .font(.caption.bold().monospacedDigit())
+                    .lineLimit(1).minimumScaleFactor(0.6)
                     .foregroundColor(tint(context.state.kind, context.state.tier))
             } minimal: {
                 Image(systemName: symbol(context.state.kind))
