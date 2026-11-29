@@ -32,7 +32,7 @@ ext.build_configurations.each do |c|
   s['INFOPLIST_FILE'] = 'RoadWatchWidget/Info.plist'
   s['GENERATE_INFOPLIST_FILE'] = 'NO'
   s['SWIFT_VERSION'] = '5.0'
-  s['IPHONEOS_DEPLOYMENT_TARGET'] = '16.2'
+  s['IPHONEOS_DEPLOYMENT_TARGET'] = '18.0'
   s['TARGETED_DEVICE_FAMILY'] = '1'
   s['SKIP_INSTALL'] = 'YES'
   s['MARKETING_VERSION'] = app_settings['MARKETING_VERSION'] || '1.0'

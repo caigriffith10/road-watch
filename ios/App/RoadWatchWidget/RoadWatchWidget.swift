@@ -4,9 +4,7 @@ import WidgetKit
 
 @main
 struct RoadWatchWidgetBundle: WidgetBundle {
-    @WidgetBundleBuilder var body: some Widget {
-        if #available(iOS 18.0, *) { RoadWatchLiveActivitySmall() } else { RoadWatchLiveActivity() }
-    }
+    var body: some Widget { RoadWatchLiveActivity() }
 }
 
 private func alertTint(_ kind: String, _ tier: Int) -> Color {
@@ -83,10 +81,9 @@ private struct RoadWatchLockView: View {
     let state: RoadWatchAttributes.ContentState
 
     var body: some View {
-        if #available(iOS 18.0, *) { FamilyPicker(content: self) } else { full }
+        FamilyPicker(content: self)
     }
 
-    @available(iOS 18.0, *)
     private struct FamilyPicker: View {
         let content: RoadWatchLockView
         @Environment(\.activityFamily) private var family
@@ -154,15 +151,9 @@ private struct RoadWatchLockView: View {
     }
 }
 
-@available(iOS 18.0, *)
-struct RoadWatchLiveActivitySmall: Widget {
-    var body: some WidgetConfiguration {
-        roadWatchConfig().supplementalActivityFamilies([.small])   // also show on Apple Watch + CarPlay
-    }
-}
-
 struct RoadWatchLiveActivity: Widget {
-    var body: some WidgetConfiguration { roadWatchConfig() }
+    // Widget extension targets iOS 18+: also show on Apple Watch + CarPlay (small layout).
+    var body: some WidgetConfiguration { roadWatchConfig().supplementalActivityFamilies([.small]) }
 }
 
 private func roadWatchConfig() -> some WidgetConfiguration {
