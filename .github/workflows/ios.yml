@@ -8,6 +8,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      - run: node scripts/patch-bg-geolocation.js
       - run: node scripts/copy-web.js && npx cap sync ios
       - name: Add Live Activity plugin + widget extension
         run: |

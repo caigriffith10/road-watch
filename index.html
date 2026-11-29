@@ -1024,6 +1024,7 @@ async function setGpsMode(mode) {
         backgroundMessage: 'Road Watch is watching for cameras, bases, crashes and closed roads.',
         backgroundTitle: 'Road Watch active',
         requestPermissions: true, stale: false, distanceFilter: drive ? CFG.gpsDriveFilterM : CFG.gpsIdleFilterM,
+        accuracy: drive ? 'best' : 'low',   // battery: idle uses 100 m accuracy (cell/Wi-Fi), drive mode keeps full GPS (see scripts/patch-bg-geolocation.js)
       }, (loc, err) => {
         if (err) return setStatus('GPS error: ' + (err.code === 'NOT_AUTHORIZED' ? 'allow location "Always" in Settings' : err.message));
         if (loc && !sim) onPosition(loc.latitude, loc.longitude, loc.bearing, loc.speed >= 0 ? loc.speed : null);
