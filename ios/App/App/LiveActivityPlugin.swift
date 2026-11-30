@@ -28,7 +28,10 @@ public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
             detail: call.getString("detail") ?? "",
             tier: call.getInt("tier") ?? 0,
             kind: call.getString("kind") ?? "clear",
-            speedMph: call.getInt("speedMph") ?? 0)
+            speedMph: call.getInt("speedMph") ?? 0,
+            index: call.getInt("index"),
+            total: call.getInt("total"),
+            next: call.getString("next"))
     }
 
     @objc func start(_ call: CAPPluginCall) {

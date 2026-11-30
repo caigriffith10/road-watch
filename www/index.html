@@ -659,7 +659,9 @@ function evaluate() {
     if (tier > prev) { fired.set(f.id, tier); if (!dismissed.has(f.id)) alertUser(tier, label, f.kind, f.id, d, !!f.school); }
     if (tier === 0 && prev && d > (ZONES.has(f.kind) ? zoneR(f.kind) + 300 : 2000)) { fired.delete(f.id); dismissed.delete(f.id); }   // re-arm once you're well clear
     if (tier && !ZONES.has(f.kind) && (!top || tier > top.tier || (tier === top.tier && d < top.d))) top = { tier, d, label, kind: f.kind };
+    if (tier && !ZONES.has(f.kind)) actives.push({ tier, d, label, kind: f.kind });
   };
+  const actives = [];
   for (const f of features) {
     if (f.kind === 'military') {
       if (pos.lat < f.box[0] - .03 || pos.lat > f.box[2] + .03 || pos.lon < f.box[1] - .04 || pos.lon > f.box[3] + .04) {
@@ -706,7 +708,8 @@ function evaluate() {
   banner.hidden = !settings.live;
   banner.className = 'lvl' + (top ? top.tier : 0);
   document.getElementById('threat').textContent = top ? top.label : 'All clear';
-  laPush(top ? laStateNow({ title: top.label.split(' · ')[0], detail: top.label.split(' · ').slice(1).join(' · '), tier: top.tier, kind: top.kind }) : laStateNow({ title: 'All clear', kind: 'clear' }));
+  laList = actives.sort((a, b) => b.tier - a.tier || a.d - b.d);
+  if (laList.length) laShowActive(); else laPush(laStateNow({ title: 'All clear', kind: 'clear' }));
 }
 // Georgia school-zone cameras only run around arrival and dismissal on school days.
 function schoolHours() {
@@ -756,7 +759,7 @@ function laStateNow(over) {
 // Pushes only when something visible changed (or speed drifted 5+ mph / 15 s) to stay inside iOS's update budget and save battery.
 function laPush(st, alert) {
   if (!LA || !radarOn) return;
-  const sig = st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind;
+  const sig = st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind + '|' + st.index + '|' + st.total;
   const now = Date.now();
   const speedMoved = Math.abs(st.speedMph - (laPush.lastSpeed ?? -99)) >= 5 && now - laAt > 10000;
   if (!alert && sig === laSig && !speedMoved && now - laAt < 15000) return;
@@ -768,6 +771,17 @@ function laPush(st, alert) {
     else { laSig = ''; if (!laPush.warned) { laPush.warned = true; setStatus('Live Activity: ' + m); } }   // e.g. turned off in iOS Settings / app not in foreground
   });
 }
+// Several alerts at once (e.g. speed camera + military base): the Live Activity flips between them every 5 s (CarPlay / Watch / lock screen).
+let laList = [], laIdx = 0;
+function laShowActive() {
+  if (!laList.length) return;
+  laIdx %= laList.length;
+  const a = laList[laIdx], n = laList.length, nx = n > 1 ? laList[(laIdx + 1) % n] : null;
+  const parts = a.label.split(' · ');
+  laPush(laStateNow({ title: parts[0], detail: parts.slice(1).join(' · '), tier: a.tier, kind: a.kind,
+    index: laIdx + 1, total: n, next: nx ? nx.label.split(' · ')[0] : '' }));
+}
+setInterval(() => { if (laList.length > 1 && radarOn) { laIdx++; laShowActive(); } }, 5000);
 function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive', kind: 'radar', speedMph: 0 })); }
 // Ending shows "Radar OFF" on the Live Activity for a few seconds, then iOS removes it.
 function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end({ title: 'Radar OFF', detail: 'Not watching', tier: 0, kind: 'radaroff', speedMph: 0 })).catch(() => {}); } }

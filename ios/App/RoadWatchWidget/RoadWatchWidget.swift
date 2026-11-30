@@ -93,7 +93,7 @@ private struct RoadWatchLockView: View {
     }
 
     fileprivate var small: some View {
-        HStack(alignment: .center, spacing: 6) {
+        HStack(alignment: .center, spacing: 8) {
             Image(systemName: symbol(state.kind))
                 .font(.headline)
                 .foregroundColor(alertTint(state.kind, state.tier))
@@ -104,6 +104,20 @@ private struct RoadWatchLockView: View {
                     Text(state.detail).font(.caption2).foregroundColor(.white.opacity(0.75))
                         .lineLimit(2).minimumScaleFactor(0.6)
                 }
+                // More than one alert active: the app flips between them every 5 s, so show where we are.
+                if let total = state.total, total > 1 {
+                    HStack(spacing: 4) {
+                        Text("\(state.index ?? 1)/\(total)")
+                            .font(.system(size: 9, weight: .bold).monospacedDigit())
+                            .foregroundColor(.white.opacity(0.9))
+                            .padding(.horizontal, 4)
+                            .background(Capsule().fill(Color.white.opacity(0.2)))
+                        if let next = state.next, !next.isEmpty {
+                            Text("Next: \(next)").font(.system(size: 9)).foregroundColor(.white.opacity(0.6))
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                        }
+                    }
+                }
             }
             Spacer(minLength: 0)
             if showsSpeed(state.kind) {
@@ -113,7 +127,9 @@ private struct RoadWatchLockView: View {
                 }
             }
         }
-        .padding(.horizontal, 4)
+        // CarPlay draws this edge-to-edge, so the icon sat right on the border; keep clear of it.
+        .padding(.leading, 16).padding(.trailing, 12)
+        .padding(.vertical, 4)
         .activityBackgroundTint(Color.black.opacity(0.85))
         .activitySystemActionForegroundColor(.white)
     }
