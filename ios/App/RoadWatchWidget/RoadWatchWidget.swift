@@ -93,6 +93,16 @@ private struct RoadWatchLockView: View {
     }
 
     fileprivate var small: some View {
+        Group {
+            if state.smallOn == false {
+                Text("Road Watch").font(.caption).foregroundColor(.white.opacity(0.5))
+                    .padding(.horizontal, 16).padding(.vertical, 4)
+                    .activityBackgroundTint(Color.black.opacity(0.85))
+            } else { smallFull }
+        }
+    }
+
+    fileprivate var smallFull: some View {
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: symbol(state.kind))
                 .font(.headline)
@@ -120,6 +130,8 @@ private struct RoadWatchLockView: View {
                 }
             }
             Spacer(minLength: 0)
+            // Interactive on Apple Watch (iOS 18 / watchOS 11); CarPlay may render it non-tappable.
+            if state.tier > 0 && state.watchOK != false { OKButton() }
             if showsSpeed(state.kind) {
                 VStack(spacing: 0) {
                     Text("\(state.speedMph)").font(.subheadline.bold().monospacedDigit()).foregroundColor(.white)

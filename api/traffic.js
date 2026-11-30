@@ -1,6 +1,10 @@
 // Vercel serverless proxy for TomTom Traffic Incidents, so the API key lives in the TOMTOM_KEY
 // environment variable instead of the public page. GET /api/traffic?bbox=west,south,east,north
 module.exports = async (req, res) => {
+  // The iPhone app loads the page from capacitor://localhost, so this cross-origin call needs CORS headers (their absence = "Traffic load failed").
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  if (req.method === 'OPTIONS') return res.status(204).end();
   const key = process.env.TOMTOM_KEY;
   if (!key) return res.status(500).json({ error: 'TOMTOM_KEY not configured' });
   const m = String(req.query.bbox || '').match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/);
@@ -13,6 +17,7 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch(url);
     res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
+    res.setHeader('Content-Type', 'application/json');
     res.status(r.status).send(await r.text());
   } catch (err) {
     res.status(502).json({ error: 'upstream failed' });

@@ -155,7 +155,11 @@
     <h3>How you get alerted</h3>
     <label class="row">Popup text cards <input type="checkbox" data-k="text"></label>
     <label class="row">Top banner &amp; screen flash <input type="checkbox" data-k="live"></label>
-    <label class="row">Phone notifications <input type="checkbox" data-k="notif"></label>
+    <label class="row">Notifications (master: off silences all below) <input type="checkbox" data-k="notif"></label>
+    <label class="row">&nbsp;&nbsp;iPhone notifications <input type="checkbox" data-k="notifPhone"></label>
+    <label class="row">&nbsp;&nbsp;Live Activity (lock screen / island) <input type="checkbox" data-k="notifLive"></label>
+    <label class="row">&nbsp;&nbsp;Apple Watch &amp; CarPlay display <input type="checkbox" data-k="notifWatch"></label>
+    <label class="row">&nbsp;&nbsp;OK button on Watch &amp; CarPlay (if supported) <input type="checkbox" data-k="okWatch"></label>
     <label class="row">Sounds <input type="checkbox" data-k="sound"></label>
     <label class="row">Spoken words <input type="checkbox" data-k="voice"></label>
     <label class="row">Vibration <input type="checkbox" data-k="vibrate"></label>
@@ -262,7 +266,7 @@ const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down rad
 const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', courthouse: 'chime' };
 const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
 const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, courthouse: true, school: true, schoolHoursOnly: true, estimatedCams: true, sound: true, voice: true, vibrate: true,
-  live: true, text: true, notif: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
+  live: true, text: true, notif: true, notifPhone: true, notifLive: true, notifWatch: true, okWatch: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
 const saved = store.get('rw_settings', {});
 const settings = Object.assign({}, DEFAULTS, saved);
 settings.phrases = Object.assign({}, DEFAULT_PHRASES, saved.phrases);
@@ -754,12 +758,14 @@ const NATIVE = !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.is
 const LA = NATIVE ? ((Capacitor.Plugins && Capacitor.Plugins.LiveActivity) || (Capacitor.registerPlugin ? Capacitor.registerPlugin('LiveActivity') : null)) : null;
 let laRunning = false, laSig = '', laAt = 0;
 function laStateNow(over) {
-  return Object.assign({ title: 'Road Watch', detail: '', tier: 0, kind: 'clear', speedMph: pos ? Math.round(pos.speed * 2.23694) : 0 }, over);
+  return Object.assign({ title: 'Road Watch', detail: '', tier: 0, kind: 'clear', speedMph: pos ? Math.round(pos.speed * 2.23694) : 0,
+    smallOn: !!(settings.notif && settings.notifWatch), watchOK: !!settings.okWatch }, over);
 }
 // Pushes only when something visible changed (or speed drifted 5+ mph / 15 s) to stay inside iOS's update budget and save battery.
+const laAllowed = () => settings.notif && settings.notifLive;
 function laPush(st, alert) {
-  if (!LA || !radarOn) return;
-  const sig = st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind + '|' + st.index + '|' + st.total;
+  if (!LA || !radarOn || !laAllowed()) return;
+  const sig = st.smallOn + '|' + st.watchOK + '|' + st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind + '|' + st.index + '|' + st.total;
   const now = Date.now();
   const speedMoved = Math.abs(st.speedMph - (laPush.lastSpeed ?? -99)) >= 5 && now - laAt > 10000;
   if (!alert && sig === laSig && !speedMoved && now - laAt < 15000) return;
@@ -771,7 +777,7 @@ function laPush(st, alert) {
     else { laSig = ''; if (!laPush.warned) { laPush.warned = true; setStatus('Live Activity: ' + m); } }   // e.g. turned off in iOS Settings / app not in foreground
   });
 }
-// Several alerts at once (e.g. speed camera + military base): the Live Activity flips between them every 5 s (CarPlay / Watch / lock screen).
+// Several alerts at once (e.g. speed camera + military base): the Live Activity flips between them every 4 s (CarPlay / Watch / lock screen).
 let laList = [], laIdx = 0;
 function laShowActive() {
   if (!laList.length) return;
@@ -781,9 +787,10 @@ function laShowActive() {
   laPush(laStateNow({ title: parts[0], detail: parts.slice(1).join(' · '), tier: a.tier, kind: a.kind,
     index: laIdx + 1, total: n, next: nx ? nx.label.split(' · ')[0] : '' }));
 }
-setInterval(() => { if (laList.length > 1 && radarOn) { laIdx++; laShowActive(); } }, 5000);
-function laStart() { if (LA && !laRunning) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive', kind: 'radar', speedMph: 0 })); }
+setInterval(() => { if (laList.length > 1 && radarOn) { laIdx++; laShowActive(); } }, 4000);
+function laStart() { if (LA && !laRunning && laAllowed()) laPush(laStateNow({ title: 'Radar ON', detail: 'Standing by until you drive', kind: 'radar', speedMph: 0 })); }
 // Ending shows "Radar OFF" on the Live Activity for a few seconds, then iOS removes it.
+function laQuietEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end({})).catch(() => {}); } }
 function laEnd() { if (LA) { laRunning = false; laSig = ''; Promise.resolve(LA.end({ title: 'Radar OFF', detail: 'Not watching', tier: 0, kind: 'radaroff', speedMph: 0 })).catch(() => {}); } }
 const LN = NATIVE ? Capacitor.Plugins.LocalNotifications : null;
 let noteId = 1;
@@ -814,7 +821,7 @@ function cancelPendingNotes() {
   pendingNotes = [];
 }
 function notify(title, body, quiet, tier, id, force) {
-  if (!settings.notif && !force) return;
+  if ((!settings.notif || !settings.notifPhone) && !force) return;
   const urgent = (tier || 0) >= 2;
   const head = tier >= 3 ? '🚨 ' + title.toUpperCase() + ' 🚨' : urgent ? '⚠️ ' + title : title;
   if (LN) {
@@ -957,7 +964,10 @@ document.getElementById('closeSet').onclick = () => setEl.hidden = true;
 setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
 setEl.querySelectorAll('input[data-k]').forEach(i => {
   i.checked = settings[i.dataset.k];
-  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k) || i.dataset.k === 'school' || i.dataset.k === 'estimatedCams') drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission(); };
+  i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k) || i.dataset.k === 'school' || i.dataset.k === 'estimatedCams') drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission();
+    if (['notif', 'notifLive', 'notifWatch', 'okWatch'].includes(i.dataset.k) && radarOn) {
+      if (!laAllowed()) laQuietEnd(); else if (!laRunning) laStart(); else { laSig = ''; laPush(laStateNow({ title: 'Road Watch', detail: 'Settings updated', kind: 'clear' })); }
+    } };
 });
 function applyTheme() {
   const t = settings.theme === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : settings.theme;
