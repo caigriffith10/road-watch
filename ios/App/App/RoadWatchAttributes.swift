@@ -15,7 +15,6 @@ struct RoadWatchAttributes: ActivityAttributes {
         var total: Int? = nil  // how many alerts are active
         var next: String? = nil // title of the next alert in the rotation
         var smallOn: Bool? = nil  // show the alert on Apple Watch / CarPlay (small family); nil = yes
-        var watchOK: Bool? = nil  // show an OK button on Apple Watch / CarPlay (small family); nil = yes
     }
     var name: String
 }

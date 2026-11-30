@@ -159,7 +159,6 @@
     <label class="row">&nbsp;&nbsp;iPhone notifications <input type="checkbox" data-k="notifPhone"></label>
     <label class="row">&nbsp;&nbsp;Live Activity (lock screen / island) <input type="checkbox" data-k="notifLive"></label>
     <label class="row">&nbsp;&nbsp;Apple Watch &amp; CarPlay display <input type="checkbox" data-k="notifWatch"></label>
-    <label class="row">&nbsp;&nbsp;OK button on Watch &amp; CarPlay (if supported) <input type="checkbox" data-k="okWatch"></label>
     <label class="row">Sounds <input type="checkbox" data-k="sound"></label>
     <label class="row">Spoken words <input type="checkbox" data-k="voice"></label>
     <label class="row">Vibration <input type="checkbox" data-k="vibrate"></label>
@@ -266,7 +265,7 @@ const DEFAULT_PHRASES = { camera: 'Speed camera ahead', military: 'Take down rad
 const DEFAULT_SOUNDS = { camera: 'beeps', military: 'triple', hotspot: 'chime', crash: 'alarm', closure: 'chime', police: 'chime', courthouse: 'chime' };
 const SOUND_NAMES = { none: 'No sound', beeps: 'Beeps', chime: 'Soft chime', triple: 'Triple beep', alarm: 'Alarm', siren: 'Siren' };
 const DEFAULTS = { camera: true, military: true, hotspot: true, crash: true, closure: true, police: true, courthouse: true, school: true, schoolHoursOnly: true, estimatedCams: true, sound: true, voice: true, vibrate: true,
-  live: true, text: true, notif: true, notifPhone: true, notifLive: true, notifWatch: true, okWatch: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
+  live: true, text: true, notif: true, notifPhone: true, notifLive: true, notifWatch: true, autoDrive: true, theme: 'auto', miles: 0.5 };   // miles = distance of the first (heads-up) alert
 const saved = store.get('rw_settings', {});
 const settings = Object.assign({}, DEFAULTS, saved);
 settings.phrases = Object.assign({}, DEFAULT_PHRASES, saved.phrases);
@@ -759,13 +758,13 @@ const LA = NATIVE ? ((Capacitor.Plugins && Capacitor.Plugins.LiveActivity) || (C
 let laRunning = false, laSig = '', laAt = 0;
 function laStateNow(over) {
   return Object.assign({ title: 'Road Watch', detail: '', tier: 0, kind: 'clear', speedMph: pos ? Math.round(pos.speed * 2.23694) : 0,
-    smallOn: !!(settings.notif && settings.notifWatch), watchOK: !!settings.okWatch }, over);
+    smallOn: !!(settings.notif && settings.notifWatch) }, over);
 }
 // Pushes only when something visible changed (or speed drifted 5+ mph / 15 s) to stay inside iOS's update budget and save battery.
 const laAllowed = () => settings.notif && settings.notifLive;
 function laPush(st, alert) {
   if (!LA || !radarOn || !laAllowed()) return;
-  const sig = st.smallOn + '|' + st.watchOK + '|' + st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind + '|' + st.index + '|' + st.total;
+  const sig = st.smallOn + '|' + st.title + '|' + st.detail + '|' + st.tier + '|' + st.kind + '|' + st.index + '|' + st.total;
   const now = Date.now();
   const speedMoved = Math.abs(st.speedMph - (laPush.lastSpeed ?? -99)) >= 5 && now - laAt > 10000;
   if (!alert && sig === laSig && !speedMoved && now - laAt < 15000) return;
@@ -965,7 +964,7 @@ setEl.onclick = e => { if (e.target === setEl) setEl.hidden = true; };
 setEl.querySelectorAll('input[data-k]').forEach(i => {
   i.checked = settings[i.dataset.k];
   i.onchange = () => { settings[i.dataset.k] = i.checked; saveSettings(); if (i.dataset.k === 'hotspot') drawHotspots(); if (ZONES.has(i.dataset.k) || i.dataset.k === 'school' || i.dataset.k === 'estimatedCams') drawFeatures(); if (i.dataset.k === 'notif' && i.checked) ensureNotifPermission();
-    if (['notif', 'notifLive', 'notifWatch', 'okWatch'].includes(i.dataset.k) && radarOn) {
+    if (['notif', 'notifLive', 'notifWatch'].includes(i.dataset.k) && radarOn) {
       if (!laAllowed()) laQuietEnd(); else if (!laRunning) laStart(); else { laSig = ''; laPush(laStateNow({ title: 'Road Watch', detail: 'Settings updated', kind: 'clear' })); }
     } };
 });

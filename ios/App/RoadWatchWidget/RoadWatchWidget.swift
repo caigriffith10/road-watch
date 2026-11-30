@@ -103,45 +103,37 @@ private struct RoadWatchLockView: View {
     }
 
     fileprivate var smallFull: some View {
+        // Compact two-line layout so it fits the short CarPlay / Watch banner without clipping.
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: symbol(state.kind))
-                .font(.headline)
+                .font(.subheadline)
                 .foregroundColor(alertTint(state.kind, state.tier))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(state.title).font(.headline).foregroundColor(.white)
-                    .lineLimit(2).minimumScaleFactor(0.6)
-                if !state.detail.isEmpty {
-                    Text(state.detail).font(.caption2).foregroundColor(.white.opacity(0.75))
-                        .lineLimit(2).minimumScaleFactor(0.6)
-                }
-                // More than one alert active: the app flips between them every 5 s, so show where we are.
-                if let total = state.total, total > 1 {
-                    HStack(spacing: 4) {
-                        Text("\(state.index ?? 1)/\(total)")
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 4) {
+                    Text(state.title).font(.subheadline.bold()).foregroundColor(.white)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                    if let total = state.total, total > 1 {
+                        Text("(state.index ?? 1)/(total)")
                             .font(.system(size: 9, weight: .bold).monospacedDigit())
                             .foregroundColor(.white.opacity(0.9))
                             .padding(.horizontal, 4)
                             .background(Capsule().fill(Color.white.opacity(0.2)))
-                        if let next = state.next, !next.isEmpty {
-                            Text("Next: \(next)").font(.system(size: 9)).foregroundColor(.white.opacity(0.6))
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                        }
+                            .fixedSize()
                     }
+                }
+                if !state.detail.isEmpty {
+                    Text(state.detail).font(.caption2).foregroundColor(.white.opacity(0.75))
+                        .lineLimit(1).minimumScaleFactor(0.5)
                 }
             }
             Spacer(minLength: 0)
-            // Interactive on Apple Watch (iOS 18 / watchOS 11); CarPlay may render it non-tappable.
-            if state.tier > 0 && state.watchOK != false { OKButton() }
             if showsSpeed(state.kind) {
-                VStack(spacing: 0) {
-                    Text("\(state.speedMph)").font(.subheadline.bold().monospacedDigit()).foregroundColor(.white)
-                    Text("MPH").font(.system(size: 8)).foregroundColor(.white.opacity(0.6))
-                }
+                Text("(state.speedMph)").font(.footnote.bold().monospacedDigit()).foregroundColor(.white)
+                    .lineLimit(1).minimumScaleFactor(0.6)
             }
         }
-        // CarPlay draws this edge-to-edge, so the icon sat right on the border; keep clear of it.
-        .padding(.leading, 16).padding(.trailing, 12)
-        .padding(.vertical, 4)
+        .padding(.leading, 18).padding(.trailing, 14)
+        .padding(.vertical, 2)
         .activityBackgroundTint(Color.black.opacity(0.85))
         .activitySystemActionForegroundColor(.white)
     }
@@ -189,30 +181,29 @@ private func roadWatchConfig() -> some WidgetConfiguration {
             RoadWatchLockView(state: context.state)
         } dynamicIsland: { context in
             DynamicIsland {
-                // One aligned row (icon | title + detail | OK / speed) so nothing floats at a different height.
-                DynamicIslandExpandedRegion(.center) {
-                    HStack(spacing: 12) {
-                        Image(systemName: symbol(context.state.kind))
-                            .font(.title2)
-                            .frame(width: 30)
+                // Leading / trailing flank the sensor housing at the top; the .center region sat far below it.
+                DynamicIslandExpandedRegion(.leading) {
+                    HStack(spacing: 8) {
+                        Image(systemName: symbol(context.state.kind)).font(.title3)
                             .foregroundColor(alertTint(context.state.kind, context.state.tier))
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(context.state.title).font(.headline).foregroundColor(.white)
-                                .lineLimit(1).minimumScaleFactor(0.7)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(context.state.title).font(.subheadline.bold()).foregroundColor(.white)
+                                .lineLimit(1).minimumScaleFactor(0.6)
                             if !context.state.detail.isEmpty {
-                                Text(context.state.detail).font(.subheadline).foregroundColor(.white.opacity(0.7))
-                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                Text(context.state.detail).font(.caption2).foregroundColor(.white.opacity(0.7))
+                                    .lineLimit(1).minimumScaleFactor(0.6)
                             }
                         }
-                        .layoutPriority(1)
-                        Spacer(minLength: 4)
+                    }
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    HStack(spacing: 6) {
                         if context.state.tier > 0 { OKButton() }
                         if showsSpeed(context.state.kind) {
-                            Text("\(context.state.speedMph)").font(.title3.bold().monospacedDigit()).foregroundColor(.white)
+                            Text("(context.state.speedMph)").font(.subheadline.bold().monospacedDigit()).foregroundColor(.white)
                                 .lineLimit(1).minimumScaleFactor(0.6)
                         }
                     }
-                    .padding(.horizontal, 8).padding(.vertical, 4)
                 }
             } compactLeading: {
                 Image(systemName: symbol(context.state.kind))
