@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T07:09:55.653Z",
+ "generated": "2026-12-10T07:50:32.029Z",
  "note": "Inferred from OpenStreetMap pull-offs beside fast roads, not live police positions.",
  "items": [
   {
@@ -28,14 +28,6 @@
   },
   {
    "id": 4,
-   "lat": 32.28331,
-   "lon": -83.46392,
-   "name": "Median crossover · Jackson Street South",
-   "why": "median crossover on a divided road, limit drops 45 to 35 mph nearby",
-   "score": 5.5
-  },
-  {
-   "id": 5,
    "lat": 33.02436,
    "lon": -83.74433,
    "name": "Median crossover · US 23;GA 87",
@@ -43,7 +35,7 @@
    "score": 5.5
   },
   {
-   "id": 6,
+   "id": 5,
    "lat": 32.44655,
    "lon": -83.7526,
    "name": "Median crossover · US 41;GA 7",
@@ -51,7 +43,7 @@
    "score": 5
   },
   {
-   "id": 7,
+   "id": 6,
    "lat": 32.5814,
    "lon": -83.70499,
    "name": "Median crossover · Richard B. Russell Parkway",
@@ -59,7 +51,7 @@
    "score": 5
   },
   {
-   "id": 8,
+   "id": 7,
    "lat": 32.58006,
    "lon": -83.66123,
    "name": "Median crossover · South Houston Lake Road",
@@ -67,7 +59,7 @@
    "score": 5
   },
   {
-   "id": 9,
+   "id": 8,
    "lat": 32.59367,
    "lon": -83.6598,
    "name": "Median crossover · South Houston Lake Road",
@@ -75,7 +67,7 @@
    "score": 5
   },
   {
-   "id": 10,
+   "id": 9,
    "lat": 32.45791,
    "lon": -83.69365,
    "name": "Median crossover · Main Street",
@@ -83,7 +75,7 @@
    "score": 5
   },
   {
-   "id": 11,
+   "id": 10,
    "lat": 32.47303,
    "lon": -83.74532,
    "name": "Median crossover · I 75",
@@ -91,7 +83,7 @@
    "score": 5
   },
   {
-   "id": 12,
+   "id": 11,
    "lat": 32.47012,
    "lon": -83.7428,
    "name": "Median crossover · I 75",
@@ -99,7 +91,7 @@
    "score": 5
   },
   {
-   "id": 13,
+   "id": 12,
    "lat": 32.43028,
    "lon": -83.72474,
    "name": "Median crossover · Larry Walker Parkway",
@@ -107,7 +99,7 @@
    "score": 5
   },
   {
-   "id": 14,
+   "id": 13,
    "lat": 32.17107,
    "lon": -83.15778,
    "name": "Median crossover · McRae Highway",
@@ -115,7 +107,7 @@
    "score": 5
   },
   {
-   "id": 15,
+   "id": 14,
    "lat": 32.8359,
    "lon": -83.62293,
    "name": "Median crossover · Martin Luther King Junior Boulevard",
@@ -123,7 +115,7 @@
    "score": 5
   },
   {
-   "id": 16,
+   "id": 15,
    "lat": 32.61405,
    "lon": -83.71514,
    "name": "Median crossover · US 41;GA 11",
@@ -131,7 +123,7 @@
    "score": 5
   },
   {
-   "id": 17,
+   "id": 16,
    "lat": 32.84945,
    "lon": -83.62365,
    "name": "Median crossover · 2nd Street",
@@ -139,7 +131,7 @@
    "score": 5
   },
   {
-   "id": 18,
+   "id": 17,
    "lat": 32.99118,
    "lon": -83.56557,
    "name": "Median crossover · Gray Bypass",
@@ -147,7 +139,7 @@
    "score": 5
   },
   {
-   "id": 19,
+   "id": 18,
    "lat": 33.01273,
    "lon": -83.22547,
    "name": "Median crossover · Irwinton Road",
@@ -155,7 +147,7 @@
    "score": 5
   },
   {
-   "id": 20,
+   "id": 19,
    "lat": 32.80655,
    "lon": -83.18101,
    "name": "Median crossover · US 441;GA 29",

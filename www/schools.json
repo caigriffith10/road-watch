@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T07:15:24.509Z",
+ "generated": "2026-12-10T07:56:04.920Z",
  "source": "OpenStreetMap via Nominatim + OSRM",
  "items": [
   {
@@ -495,10 +495,10 @@
    "lat": 32.63685,
    "lon": -83.64355,
    "cam": [
-    32.63455,
-    -83.64325
+    32.6369,
+    -83.64546
    ],
-   "road": "Bassford Drive",
+   "road": "Johnson Road",
    "osm": "w700973431",
    "conf": 4,
    "tags": {
@@ -815,10 +815,10 @@
    "lat": 32.55176,
    "lon": -83.67609,
    "cam": [
-    32.55017,
-    -83.67995
+    32.5517,
+    -83.67927
    ],
-   "road": "Jerry Barker Drive",
+   "road": "Bear Country Boulevard",
    "osm": "w1457917226",
    "conf": 3,
    "tags": {
@@ -1012,10 +1012,10 @@
    "lat": 32.53781,
    "lon": -83.57113,
    "cam": [
-    32.5385,
-    -83.56994
+    32.53925,
+    -83.57112
    ],
-   "road": "Thompson Mill Road",
+   "road": "Riverbend Trail",
    "osm": "w685854446",
    "conf": 3,
    "tags": {
