@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T07:56:04.920Z",
+ "generated": "2026-12-13T08:01:38.807Z",
  "source": "OpenStreetMap via Nominatim + OSRM",
  "items": [
   {
@@ -495,10 +495,10 @@
    "lat": 32.63685,
    "lon": -83.64355,
    "cam": [
-    32.6369,
-    -83.64546
+    32.63455,
+    -83.64325
    ],
-   "road": "Johnson Road",
+   "road": "Bassford Drive",
    "osm": "w700973431",
    "conf": 4,
    "tags": {
@@ -815,10 +815,10 @@
    "lat": 32.55176,
    "lon": -83.67609,
    "cam": [
-    32.5517,
-    -83.67927
+    32.55017,
+    -83.67995
    ],
-   "road": "Bear Country Boulevard",
+   "road": "Jerry Barker Drive",
    "osm": "w1457917226",
    "conf": 3,
    "tags": {
@@ -856,10 +856,10 @@
    "lat": 32.50487,
    "lon": -83.65086,
    "cam": [
-    32.50487,
-    -83.65244
+    32.50303,
+    -83.65581
    ],
-   "road": "Wingfield Way",
+   "road": "Hawk's Nest Drive",
    "osm": "w341133284",
    "conf": 4,
    "tags": {
